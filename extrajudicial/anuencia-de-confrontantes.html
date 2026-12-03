@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POP — Anuência de Confrontantes | IMADV</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#1A2E4A;--navy-deep:#0F1E32;--gold:#B8985A;--gold-pale:#F0E6D0;
+  --cream:#F7F3EE;--cream-d:#EDE7DF;--muted:#8A8178;--text:#2A2420;
+  --white:#fff;--line:#DDD5CC;--green:#2E6B45;--red:#C0392B;--teal:#1A4A3A;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--cream);font-family:'DM Sans',sans-serif;color:var(--text)}
+
+.sidebar{position:fixed;left:0;top:0;width:64px;height:100vh;background:var(--navy-deep);display:flex;flex-direction:column;align-items:center;padding:16px 0;z-index:100;gap:1px;overflow-y:auto}
+.sidebar-logo{width:40px;height:40px;border-radius:8px;overflow:hidden;margin-bottom:10px;border:1px solid rgba(184,152,90,.3);flex-shrink:0}
+.sidebar-logo img{width:100%;height:100%;object-fit:cover}
+.nav-dot{width:40px;height:34px;border-radius:7px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(255,255,255,.3);font-size:11px;border:none;background:transparent;transition:all .2s;position:relative;flex-shrink:0;font-weight:700}
+.nav-dot:hover{color:var(--gold);background:rgba(184,152,90,.14)}
+.nav-dot .tip{position:absolute;left:54px;background:var(--navy);color:#fff;font-size:11px;padding:5px 10px;border-radius:5px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s;border-left:2px solid var(--gold);z-index:200}
+.nav-dot:hover .tip{opacity:1}
+.nav-sep{width:30px;height:1px;background:rgba(255,255,255,.07);margin:2px 0;flex-shrink:0}
+.main{margin-left:64px}
+
+.hero{background:var(--navy-deep);padding:44px 60px 40px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-80px;right:-80px;width:340px;height:340px;border-radius:50%;border:60px solid rgba(184,152,90,.06);pointer-events:none}
+.hero-top{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.hero-badge{background:rgba(184,152,90,.15);border:1px solid rgba(184,152,90,.3);color:var(--gold);font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:5px 13px;border-radius:20px}
+.hero-badge.sec{background:rgba(46,107,69,.15);border-color:rgba(46,107,69,.3);color:#7FC99A}
+.hero-code{color:rgba(255,255,255,.28);font-size:11px;letter-spacing:1px}
+.hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(24px,4vw,40px);font-weight:700;color:#fff;line-height:1.12;max-width:640px;margin-bottom:10px}
+.hero h1 span{color:var(--gold)}
+.hero-sub{color:rgba(255,255,255,.4);font-size:13px;font-weight:300;max-width:580px;line-height:1.75;margin-bottom:26px}
+.hero-stats{display:flex;gap:28px;flex-wrap:wrap}
+.stat{display:flex;flex-direction:column}
+.stat-val{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:700;color:var(--gold)}
+.stat-lbl{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.28);margin-top:2px}
+
+.gatilho-bar{background:var(--navy);padding:18px 60px;border-bottom:3px solid var(--gold);display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap}
+.gatilho-col{display:flex;flex-direction:column;gap:3px;flex-shrink:0}
+.gatilho-label{font-size:9.5px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(184,152,90,.6);margin-bottom:3px}
+.gatilho-text{font-size:13px;font-weight:600;color:#fff;line-height:1.55}
+.gatilho-sep{width:1px;min-height:50px;background:rgba(255,255,255,.1);flex-shrink:0;align-self:stretch}
+.gatilho-detalhe{font-size:12px;color:rgba(255,255,255,.45);line-height:1.7;max-width:480px}
+.gatilho-detalhe strong{color:rgba(255,255,255,.75)}
+
+.prereq-bar{background:#0F1E32;padding:14px 60px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,.07)}
+.prereq-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.28);font-weight:600;flex-shrink:0;margin-right:4px}
+.prereq-item{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;font-size:11px;font-weight:600;background:rgba(46,107,69,.15);border:1px solid rgba(46,107,69,.3);color:#7FC99A}
+.prereq-item.warn{background:rgba(184,152,90,.1);border-color:rgba(184,152,90,.3);color:var(--gold)}
+
+.content{padding:0 0 80px}
+.wrap{padding:32px 60px 0}
+
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:12px;border-bottom:2px solid var(--line)}
+.sec-icon{width:36px;height:36px;border-radius:9px;background:var(--navy);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.sec-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:var(--navy)}
+.sec-sub{font-size:11px;color:var(--muted);margin-top:1px}
+
+.etapas-grid{display:flex;flex-direction:column;gap:12px}
+.et-card{background:var(--white);border:1px solid var(--line);border-radius:13px;overflow:hidden;transition:all .22s;cursor:pointer}
+.et-card:hover{box-shadow:0 6px 24px rgba(26,46,74,.1);border-color:var(--gold)}
+.et-card.open{border-color:rgba(184,152,90,.4)}
+.et-head{display:flex;align-items:center;background:var(--cream-d);border-bottom:1px solid var(--line)}
+.et-num-wrap{padding:16px 18px;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;flex-shrink:0}
+.et-num{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:700;color:#fff}
+.et-ferr{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);text-align:center;line-height:1.2;margin-top:2px}
+.et-info{flex:1;padding:14px 18px}
+.et-title{font-size:13.5px;font-weight:600;color:var(--navy);margin-bottom:2px}
+.et-sub{font-size:11px;color:var(--muted);margin-bottom:4px}
+.et-chev{padding:14px 18px;font-size:16px;color:var(--muted);transition:transform .22s;user-select:none;flex-shrink:0}
+.et-card.open .et-chev{transform:rotate(180deg)}
+.et-body{display:none;padding:20px 22px;animation:fdIn .2s ease}
+.et-card.open .et-body{display:block}
+@keyframes fdIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+
+.c1{background:#0F2A3A}.c2{background:#1A2E4A}.c3{background:#2A3A1A}
+.c4{background:#3A2A10}.c5{background:#1A4A3A}.c6{background:#4A1A2E}
+.c7{background:#1A3A4A}.c8{background:#2E4A1A}
+
+.sub-t{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:700;margin:16px 0 10px;display:flex;align-items:center;gap:8px}
+.sub-t::after{content:'';flex:1;height:1px;background:var(--line)}
+.alert{display:flex;align-items:flex-start;gap:11px;padding:12px 16px;border-radius:8px;font-size:12.5px;line-height:1.65;margin:8px 0}
+.alert.gold{background:var(--gold-pale);border-left:3px solid var(--gold);color:var(--navy)}
+.alert.red{background:#FDF1F0;border-left:3px solid var(--red);color:#7B241C}
+.alert.green{background:#EFF7F2;border-left:3px solid var(--green);color:#1A4A2E}
+.alert.navy{background:rgba(26,46,74,.06);border-left:3px solid var(--navy);color:var(--navy)}
+.ai{font-size:15px;flex-shrink:0;margin-top:1px}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px}
+.chk-card{background:var(--cream);border:1px solid var(--line);border-radius:9px;padding:13px 16px}
+.chk-title{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.chk-items{display:flex;flex-direction:column;gap:6px}
+.chk-item{font-size:12.5px;line-height:1.5;display:flex;align-items:flex-start;gap:7px}
+.chk-item input[type=checkbox]{flex-shrink:0;margin-top:3px;accent-color:var(--navy);cursor:pointer;width:13px;height:13px}
+.chk-item label{cursor:pointer;line-height:1.5}
+.chk-item label.done{text-decoration:line-through;color:var(--muted)}
+
+/* RESPONSÁVEL BADGES */
+.resp-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;font-size:10.5px;font-weight:600;margin-top:4px}
+.resp-badge.secretaria{background:rgba(26,46,74,.08);border:1px solid rgba(26,46,74,.2);color:var(--navy)}
+.resp-badge.advogada{background:rgba(184,152,90,.1);border:1px solid rgba(184,152,90,.3);color:#7A5C1E}
+.resp-badge.isabela{background:rgba(192,57,43,.08);border:1px solid rgba(192,57,43,.2);color:var(--red)}
+.resp-badge.ambos{background:rgba(46,107,69,.08);border:1px solid rgba(46,107,69,.2);color:var(--green)}
+
+/* PRAZO CARD */
+.prazo-inline{display:inline-flex;align-items:center;gap:8px;background:rgba(26,46,74,.06);border:1px solid rgba(26,46,74,.15);border-radius:7px;padding:5px 12px;font-size:11.5px;font-weight:600;color:var(--navy);margin:6px 0}
+.prazo-inline .pn{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:700;color:var(--gold)}
+
+/* TEMPLATE MENSAGEM */
+.msg-wrap{margin:12px 0}
+.msg-header{display:flex;align-items:center;justify-content:space-between;background:var(--navy);padding:10px 16px;border-radius:10px 10px 0 0;gap:10px;flex-wrap:wrap}
+.msg-tipo{font-size:9.5px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:700}
+.msg-dest{font-size:11px;color:rgba(255,255,255,.4)}
+.msg-body{background:#1A2A3A;border-radius:0 0 10px 10px;padding:16px 20px;font-size:12px;line-height:1.95;color:rgba(255,255,255,.8);font-family:monospace;white-space:pre-wrap;word-break:break-word}
+.msg-copy{background:rgba(184,152,90,.15);border:1px solid rgba(184,152,90,.3);color:var(--gold);font-size:10.5px;font-weight:600;padding:5px 12px;border-radius:6px;cursor:pointer;transition:all .2s;flex-shrink:0}
+.msg-copy:hover{background:rgba(184,152,90,.3)}
+.msg-copy.copied{background:rgba(46,107,69,.2);border-color:rgba(46,107,69,.4);color:#7FC99A}
+
+/* WHATSAPP TEMPLATE (equipe interna) */
+.wpp-card{background:var(--navy-deep);border:1px solid rgba(184,152,90,.2);border-radius:13px;overflow:hidden;margin:12px 0}
+.wpp-head{background:rgba(184,152,90,.1);padding:10px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(184,152,90,.15);flex-wrap:wrap;gap:8px}
+.wpp-titulo{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:700}
+.wpp-body{padding:16px 20px;font-size:12px;line-height:2;color:rgba(255,255,255,.75);font-family:monospace;white-space:pre-wrap;word-break:break-word}
+.wpp-field{color:rgba(184,152,90,.9);font-weight:700}
+.wpp-nota{padding:10px 18px;background:rgba(26,46,74,.4);border-top:1px solid rgba(255,255,255,.06);font-size:11px;color:rgba(255,255,255,.3);font-family:'DM Sans',sans-serif;line-height:1.6}
+
+/* CAMINHO DECISÃO */
+.dec-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.dec-item{border-radius:9px;overflow:hidden;border:1px solid var(--line)}
+.dec-head{padding:8px 14px;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.dec-head.sim{background:rgba(46,107,69,.15);color:var(--green)}
+.dec-head.nao{background:#FDF1F0;color:var(--red)}
+.dec-head.gov{background:rgba(26,46,74,.08);color:var(--navy)}
+.dec-head.fisico{background:rgba(184,152,90,.1);color:#7A5C1E}
+.dec-head.sem-firma{background:rgba(192,57,43,.06);color:var(--red)}
+.dec-body{padding:10px 14px;font-size:12px;line-height:1.65;background:var(--white);color:var(--text)}
+
+/* EXCEÇÕES */
+.exc-list{display:flex;flex-direction:column;gap:8px}
+.exc-item{background:var(--white);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.exc-trigger{background:#FDF1F0;padding:10px 14px;font-size:12px;font-weight:600;color:#7B241C;border-bottom:1px solid #F5C6C0}
+.exc-acao{padding:10px 14px;font-size:12px;line-height:1.65;color:var(--text)}
+
+/* ENCERRAMENTO */
+.enc-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:18px}
+.enc-item{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:13px 16px;display:flex;align-items:center;gap:10px}
+.enc-check{width:22px;height:22px;border-radius:6px;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;flex-shrink:0}
+.enc-text{font-size:12.5px;line-height:1.45}
+
+.ver-bar{background:var(--navy-deep);display:flex;align-items:center;justify-content:space-between;padding:13px 60px;font-size:11px;color:rgba(255,255,255,.32);flex-wrap:wrap;gap:8px;margin-top:48px}
+.ver-bar span{color:var(--gold);font-weight:500}
+
+@media(max-width:768px){
+  .hero,.gatilho-bar,.prereq-bar,.wrap{padding-left:20px;padding-right:20px}
+  .g2,.g3,.dec-grid,.enc-grid{grid-template-columns:1fr}
+  .ver-bar{padding:13px 20px}
+}
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="sidebar-logo"><img src="LOGO_PLACEHOLDER" alt="IMADV"></div>
+  <div class="nav-sep"></div>
+  <button class="nav-dot" onclick="goTo('gatilho')">G<span class="tip">Gatilho</span></button>
+  <button class="nav-dot" onclick="goTo('e1')">1<span class="tip">Etapa 1 — Coleta de contatos</span></button>
+  <button class="nav-dot" onclick="goTo('e2')">2<span class="tip">Etapa 2 — Contato com confrontante</span></button>
+  <button class="nav-dot" onclick="goTo('e3')">3<span class="tip">Etapa 3 — Agendamento c/ Isabela</span></button>
+  <button class="nav-dot" onclick="goTo('e4')">4<span class="tip">Etapa 4 — Ligação de Isabela</span></button>
+  <button class="nav-dot" onclick="goTo('e5')">5<span class="tip">Etapa 5 — Dados e elaboração do termo</span></button>
+  <button class="nav-dot" onclick="goTo('e6')">6<span class="tip">Etapa 6 — Envio e assinatura</span></button>
+  <button class="nav-dot" onclick="goTo('e7')">7<span class="tip">Etapa 7 — Recebimento e arquivo</span></button>
+  <div class="nav-sep"></div>
+  <button class="nav-dot" onclick="goTo('excecoes')">!<span class="tip">Exceções</span></button>
+  <button class="nav-dot" onclick="goTo('encerramento')">F<span class="tip">Encerramento</span></button>
+</nav>
+
+<div class="main">
+
+  <div class="hero">
+    <div class="hero-top">
+      <div class="hero-badge">POP Operacional — Extrajudicial</div>
+      <div class="hero-badge sec">Secretaria + Advogada Assistente</div>
+      <div class="hero-code">POP_ANUENCIA_CONFRONTANTES_IMADV_v29042026</div>
+    </div>
+    <h1>Anuência de Confrontantes<br><span>Usucapião Extrajudicial</span></h1>
+    <p class="hero-sub">Procedimento para coleta, articulação e formalização da anuência dos vizinhos confrontantes em procedimentos de usucapião extrajudicial ou outros que exijam anuência. Cobre o contato com o cliente, a abordagem ao confrontante, a ligação da advogada responsável, a elaboração e assinatura do termo e o arquivamento final.</p>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-val">7</div><div class="stat-lbl">Dias úteis — prazo do cliente</div></div>
+      <div class="stat"><div class="stat-val">2</div><div class="stat-lbl">Tentativas de contato ao confrontante</div></div>
+      <div class="stat"><div class="stat-val">D+2</div><div class="stat-lbl">Elaboração do termo após concordância</div></div>
+      <div class="stat"><div class="stat-val">3</div><div class="stat-lbl">Responsáveis envolvidos</div></div>
+    </div>
+  </div>
+
+  <!-- GATILHO -->
+  <div class="gatilho-bar" id="gatilho">
+    <div class="gatilho-col">
+      <div class="gatilho-label">Gatilho — quando este POP é acionado</div>
+      <div class="gatilho-text">O profissional técnico conclui a medição do imóvel<br>e os dados de confrontação estão disponíveis</div>
+    </div>
+    <div class="gatilho-sep"></div>
+    <div class="gatilho-detalhe">
+      A Secretaria inicia imediatamente após a confirmação da entrega da medição. A advogada assistente é acionada a partir da Etapa 5.
+    </div>
+  </div>
+
+  <div class="prereq-bar">
+    <div class="prereq-label">Pré-requisitos</div>
+    <div class="prereq-item">Medição do imóvel concluída pelo técnico</div>
+    <div class="prereq-item">Plano de Regularização aprovado por Isabela</div>
+    <div class="prereq-item warn">Contatos dos confrontantes ainda não disponíveis — este POP os coleta</div>
+  </div>
+
+  <div class="content">
+
+    <!-- ETAPA 1 -->
+    <div class="wrap" id="e1" style="margin-top:32px">
+      <div class="sec-head">
+        <div class="sec-icon">📋</div>
+        <div>
+          <div class="sec-title">Etapa 1 — Informar o Cliente e Solicitar os Contatos</div>
+          <div class="sec-sub">A Secretaria explica a fase, envia o encarte e define prazo para retorno</div>
+        </div>
+      </div>
+
+      <div class="etapas-grid">
+        <div class="et-card open">
+          <div class="et-head" onclick="toggleEt(this)">
+            <div class="et-num-wrap"><div class="et-num c1">1</div><div class="et-ferr">WhatsApp</div></div>
+            <div class="et-info">
+              <div class="et-title">Enviar orientação ao cliente com encarte e prazo</div>
+              <div class="et-sub">Prazo de retorno: 7 dias úteis — Secretaria faz gestão ativa</div>
+              <span class="resp-badge secretaria">Secretaria — execução</span>
+            </div>
+            <div class="et-chev">⌄</div>
+          </div>
+          <div class="et-body">
+            <div class="g2" style="margin-bottom:12px">
+              <div class="chk-card">
+                <div class="chk-title">Ações da Secretaria</div>
+                <div class="chk-items">
+                  <div class="chk-item"><input type="checkbox" id="c1a"><label for="c1a">Enviar mensagem de orientação ao cliente (template abaixo)</label></div>
+                  <div class="chk-item"><input type="checkbox" id="c1b"><label for="c1b">Enviar o encarte "Anuência dos Vizinhos Confrontantes" junto à mensagem</label></div>
+                  <div class="chk-item"><input type="checkbox" id="c1c"><label for="c1c">Registrar no LinkLei a data de envio e agendar lembrete de cobrança para D+5</label></div>
+                  <div class="chk-item"><input type="checkbox" id="c1d"><label for="c1d">No D+5: enviar mensagem de acompanhamento ao cliente</label></div>
+                  <div class="chk-item"><input type="checkbox" id="c1e"><label for="c1e">No D+7: se não houver retorno, escalar para Isabela</label></div>
+                </div>
+              </div>
+              <div class="chk-card">
+                <div class="chk-title">O que o cliente deve fornecer por confrontante</div>
+                <div class="chk-items">
+                  <div class="chk-item">Nome completo</div>
+                  <div class="chk-item">Número de WhatsApp</div>
+                  <div class="chk-item">Lado da confrontação (direito, esquerdo, fundos)</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="alert gold">
+              <div class="ai">ℹ️</div>
+              <div><strong>Responsabilidade explícita ao cliente:</strong> o escritório fará o contato com os vizinhos, mas a responsabilidade de providenciar os contatos é do cliente. O encarte reforça esse ponto.</div>
+            </div>
+
+            <div class="sub-t">Template — Mensagem inicial ao cliente</div>
+            <div class="msg-wrap">
+              <div class="msg-header">
+                <div class="msg-tipo">Mensagem 1 — Orientação e solicitação de contatos</div>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div class="msg-dest">Para: cliente</div>
+                  <button class="msg-copy" onclick="copyMsg(this)">Copiar</button>
+                </div>
+              </div>
+              <div class="msg-body">Bom dia, [Nome].
+
+O levantamento do seu imóvel foi concluído. Estamos avancando para a proxima etapa do processo: a obtencao da anuencia dos vizinhos confrontantes.
+
+O que é a anuência: é uma declaração formal de cada vizinho que faz divisa direta com o seu imóvel, confirmando que não tem oposição ao procedimento de regularização. Essa etapa é exigência legal do cartório e é obrigatória para o andamento do processo.
+
+Para darmos continuidade, precisamos dos dados de contato dos seguintes vizinhos:
+- Vizinho do lado direito do seu imovel
+- Vizinho do lado esquerdo
+- Vizinho dos fundos
+
+Para cada vizinho, nos informe: nome completo e número de WhatsApp.
+
+Estou enviando também um guia com mais detalhes sobre essa etapa e o que será pedido aos vizinhos.
+
+Prazo para envio dos contatos: 7 dias úteis a partir de hoje.
+
+O escritório fará o contato com os vizinhos diretamente. Caso algum vizinho prefira conversar com você antes de fornecer os dados, oriente que a advogada responsável pelo caso entrará em contato para explicar tudo.</div>
+            </div>
+
+            <div class="msg-wrap">
+              <div class="msg-header">
+                <div class="msg-tipo">Mensagem 2 — Acompanhamento (D+5)</div>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div class="msg-dest">Para: cliente</div>
+                  <button class="msg-copy" onclick="copyMsg(this)">Copiar</button>
+                </div>
+              </div>
+              <div class="msg-body">Bom dia, [Nome].
+
+Passando para verificar se conseguiu os contatos dos vizinhos confrontantes. O prazo vence em [data do D+7].
+
+Caso esteja com dificuldade em conseguir algum contato, me avise para que possamos conversar com a advogada sobre o melhor encaminhamento.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-etapa: contatos incompletos -->
+      <div class="alert navy" style="margin-top:14px">
+        <div class="ai">⚠️</div>
+        <div><strong>Se o cliente enviar contatos incompletos:</strong> iniciar contato com os confrontantes que foram enviados e escalar a ausência dos demais para Isabela. Nunca paralisar o fluxo completo por falta de um contato.</div>
+      </div>
+      <div class="alert red" style="margin-top:8px">
+        <div class="ai">🔴</div>
+        <div><strong>Se o cliente informar dificuldade em conseguir algum contato:</strong> escalar imediatamente para Isabela. Não orientar o cliente sobre como proceder sem instrução de Isabela.</div>
+      </div>
+    </div>
+
+    <!-- ETAPA 2 -->
+    <div class="wrap" id="e2" style="margin-top:36px">
+      <div class="sec-head">
+        <div class="sec-icon">💬</div>
+        <div>
+          <div class="sec-title">Etapa 2 — Primeiro Contato com o Confrontante</div>
+          <div class="sec-sub">Abordagem cuidadosa — o confrontante colabora, não tem obrigação</div>
+        </div>
+      </div>
+
+      <div class="alert gold" style="margin-bottom:16px">
+        <div class="ai">📌</div>
+        <div><strong>Tom obrigatório nesta etapa:</strong> o confrontante é um colaborador voluntário. A mensagem não pode sugerir pressão, obrigação ou urgência excessiva. O objetivo é apresentar o procedimento e propor uma conversa com a advogada — não colher anuência diretamente.</div>
+      </div>
+
+      <div class="etapas-grid">
+        <div class="et-card">
+          <div class="et-head" onclick="toggleEt(this)">
+            <div class="et-num-wrap"><div class="et-num c2">2</div><div class="et-ferr">WhatsApp</div></div>
+            <div class="et-info">
+              <div class="et-title">Enviar mensagem de apresentação ao confrontante</div>
+              <div class="et-sub">Primeira tentativa: até 1 dia útil após receber o contato do cliente</div>
+              <span class="resp-badge secretaria">Secretaria — execução</span>
+            </div>
+            <div class="et-chev">⌄</div>
+          </div>
+          <div class="et-body">
+            <div class="g2" style="margin-bottom:12px">
+              <div class="chk-card">
+                <div class="chk-title">Controle de tentativas</div>
+                <div class="chk-items">
+                  <div class="chk-item"><input type="checkbox" id="c2a"><label for="c2a">1a tentativa: até D+1 após receber o contato do cliente</label></div>
+                  <div class="chk-item"><input type="checkbox" id="c2b"><label for="c2b">Registrar no LinkLei: data, confrontante, meio de envio</label></div>
+                  <div class="chk-item"><input type="checkbox" id="c2c"><label for="c2c">Se sem resposta: 2a tentativa em D+3 após a primeira</label></div>
+                  <div class="chk-item"><input type="checkbox" id="c2d"><label for="c2d">Se sem resposta após 2a tentativa: escalar para Isabela</label></div>
+                </div>
+              </div>
+              <div class="chk-card">
+                <div class="chk-title">O que aguardar do confrontante</div>
+                <div class="chk-items">
+                  <div class="chk-item">Confirmação de que recebeu e leu</div>
+                  <div class="chk-item">Concordância em conversar com a advogada</div>
+                  <div class="chk-item">Qualquer dúvida ou objeção — registrar e escalar para Isabela</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sub-t">Template — Primeiro contato com o confrontante</div>
+            <div class="msg-wrap">
+              <div class="msg-header">
+                <div class="msg-tipo">Mensagem — Apresentação ao confrontante</div>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div class="msg-dest">Para: confrontante</div>
+                  <button class="msg-copy" onclick="copyMsg(this)">Copiar</button>
+                </div>
+              </div>
+              <div class="msg-body">Bom dia, [Nome do confrontante].
+
+Meu nome é [nome da Secretaria], do escritório Isabela Magalhães Advocacia.
+
+Seu vizinho(a) [Nome do cliente] nos autorizou a entrar em contato com o senhor(a). Estamos conduzindo um processo de regularização do imóvel localizado à [endereço do imóvel], e o seu imóvel é confrontante com o dele(a).
+
+Para a regularização, o cartório solicita uma declaração simples dos vizinhos confrontantes. Essa declaração é voluntária e não implica nenhum custo ou obrigação para o senhor(a).
+
+Antes de qualquer decisão, a advogada responsável pelo caso, Dra. Isabela Magalhães, pode ligar para o senhor(a) para explicar com detalhes o que é esse procedimento, o que a declaração significa e tirar qualquer dúvida. Seria possível agendar essa conversa?</div>
+            </div>
+
+            <div class="msg-wrap">
+              <div class="msg-header">
+                <div class="msg-tipo">Mensagem — Segunda tentativa (D+3 sem resposta)</div>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div class="msg-dest">Para: confrontante</div>
+                  <button class="msg-copy" onclick="copyMsg(this)">Copiar</button>
+                </div>
+              </div>
+              <div class="msg-body">Bom dia, [Nome do confrontante].
+
+Retorno aqui do escritório Isabela Magalhães Advocacia. Enviamos uma mensagem há alguns dias sobre a regularização do imóvel do seu vizinho(a) [Nome do cliente].
+
+Caso tenha tido alguma dúvida ou prefira mais informações antes de responder, a Dra. Isabela pode ligar para o senhor(a) no melhor horário. Basta nos informar quando seria conveniente.
+
+Agradecemos a atenção.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ETAPA 3 -->
+    <div class="wrap" id="e3" style="margin-top:36px">
+      <div class="sec-head">
+        <div class="sec-icon">📅</div>
+        <div>
+          <div class="sec-title">Etapa 3 — Agendamento da Ligação com Isabela</div>
+          <div class="sec-sub">Confrontante sinalizou interesse — Secretaria agenda e avisa Isabela</div>
+        </div>
+      </div>
+
+      <div class="etapas-grid">
+        <div class="et-card">
+          <div class="et-head" onclick="toggleEt(this)">
+            <div class="et-num-wrap"><div class="et-num c3">3</div><div class="et-ferr">LinkLei + WhatsApp</div></div>
+            <div class="et-info">
+              <div class="et-title">Agendar ligação e comunicar Isabela</div>
+              <div class="et-sub">Isabela liga diretamente para o confrontante no horário combinado</div>
+              <span class="resp-badge secretaria">Secretaria — execução</span>
+            </div>
+            <div class="et-chev">⌄</div>
+          </div>
+          <div class="et-body">
+            <div class="chk-card" style="margin-bottom:12px">
+              <div class="chk-title">Ações da Secretaria</div>
+              <div class="chk-items">
+                <div class="chk-item"><input type="checkbox" id="c3a"><label for="c3a">Perguntar ao confrontante qual o melhor dia e horário para a ligação</label></div>
+                <div class="chk-item"><input type="checkbox" id="c3b"><label for="c3b">Registrar o agendamento no LinkLei com dados do confrontante</label></div>
+                <div class="chk-item"><input type="checkbox" id="c3c"><label for="c3c">Enviar aviso a Isabela via WhatsApp (template abaixo)</label></div>
+                <div class="chk-item"><input type="checkbox" id="c3d"><label for="c3d">No dia anterior à ligação: enviar lembrete ao confrontante confirmando o horário</label></div>
+              </div>
+            </div>
+
+            <div class="sub-t">Template — Aviso a Isabela (WhatsApp)</div>
+            <div class="wpp-card">
+              <div class="wpp-head">
+                <div class="wpp-titulo">Aviso de Agendamento — Confrontante</div>
+                <button class="msg-copy" onclick="copyWpp(this)">Copiar</button>
+              </div>
+              <div class="wpp-body">ANUENCIA CONFRONTANTE — LIGACAO AGENDADA
+
+Caso: <span class="wpp-field">[nome do caso]</span>
+Confrontante: <span class="wpp-field">[nome completo]</span>
+Lado: <span class="wpp-field">[direito / esquerdo / fundos]</span>
+Telefone: <span class="wpp-field">[numero]</span>
+
+Data da ligacao: <span class="wpp-field">[data]</span>
+Horario: <span class="wpp-field">[horario]</span>
+
+Observacoes: <span class="wpp-field">[preencher se houver — ex: confrontante tem duvida especifica, nao fala portugues, prefere ligacao curta etc. Deixar em branco se nao houver.]</span></div>
+              <div class="wpp-nota">Enviar no WhatsApp de Isabela com antecedência mínima de 24h. Isabela liga diretamente para o confrontante no horário agendado.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ETAPA 4 -->
+    <div class="wrap" id="e4" style="margin-top:36px">
+      <div class="sec-head">
+        <div class="sec-icon">📞</div>
+        <div>
+          <div class="sec-title">Etapa 4 — Ligação de Isabela com o Confrontante</div>
+          <div class="sec-sub">Isabela conduz — Secretaria aguarda o resultado via WhatsApp</div>
+        </div>
+      </div>
+
+      <div class="etapas-grid">
+        <div class="et-card">
+          <div class="et-head" onclick="toggleEt(this)">
+            <div class="et-num-wrap"><div class="et-num c4">4</div><div class="et-ferr">Isabela</div></div>
+            <div class="et-info">
+              <div class="et-title">Isabela liga para o confrontante e informa o resultado</div>
+              <div class="et-sub">Secretaria não participa da ligação — aguarda aviso no WhatsApp</div>
+              <span class="resp-badge isabela">Isabela — execução</span>
+            </div>
+            <div class="et-chev">⌄</div>
+          </div>
+          <div class="et-body">
+            <div class="alert navy" style="margin-bottom:12px">
+              <div class="ai">📌</div>
+              <div>Na ligação, Isabela explica o procedimento em detalhes, esclarece o que o termo de anuência significa e verifica se o confrontante concorda em repassar os dados pessoais (nome completo, CPF, endereço) para preenchimento do termo.</div>
+            </div>
+            <div class="g2">
+              <div class="chk-card">
+                <div class="chk-title">Resultados possíveis que Isabela comunicará</div>
+                <div class="chk-items">
+                  <div class="chk-item">Confrontante concorda e aceita repassar dados → Secretaria segue para Etapa 5A</div>
+                  <div class="chk-item">Confrontante concorda mas não quer repassar dados → Secretaria segue para Etapa 5B</div>
+                  <div class="chk-item">Confrontante recusa → escalar para Isabela definir estratégia</div>
+                  <div class="chk-item">Confrontante pediu mais tempo → Isabela define prazo e informa Secretaria</div>
+                </div>
+              </div>
+              <div class="chk-card">
+                <div class="chk-title">Ações da Secretaria após receber o resultado</div>
+                <div class="chk-items">
+                  <div class="chk-item"><input type="checkbox" id="c4a"><label for="c4a">Receber o aviso de Isabela via WhatsApp</label></div>
+                  <div class="chk-item"><input type="checkbox" id="c4b"><label for="c4b">Registrar o resultado no LinkLei</label></div>
+                  <div class="chk-item"><input type="checkbox" id="c4c"><label for="c4c">Avançar para a etapa correspondente ao resultado</label></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sub-t">Template — Aviso de resultado que Isabela envia à Secretaria</div>
+            <div class="wpp-card">
+              <div class="wpp-head">
+                <div class="wpp-titulo">Resultado da Ligação — Confrontante</div>
+                <button class="msg-copy" onclick="copyWpp(this)">Copiar</button>
+              </div>
+              <div class="wpp-body">RESULTADO LIGACAO — CONFRONTANTE
+
+Caso: <span class="wpp-field">[nome do caso]</span>
+Confrontante: <span class="wpp-field">[nome]</span>
+
+Resultado: <span class="wpp-field">[ ] Concordou — vai repassar os dados pessoais
+[ ] Concordou — nao quer repassar dados (termo com espaco em branco)
+[ ] Recusou — aguardar instrucao
+[ ] Pediu mais tempo — retornar em: [data]</span>
+
+Observacoes: <span class="wpp-field">[preencher se houver informacao relevante para a Secretaria]</span>
+
+Proximo passo: <span class="wpp-field">[instrucao especifica para a Secretaria]</span></div>
+              <div class="wpp-nota">Template preenchido e enviado por Isabela no WhatsApp da Secretaria em até 1 dia útil após a ligação.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ETAPA 5 -->
+    <div class="wrap" id="e5" style="margin-top:36px">
+      <div class="sec-head">
+        <div class="sec-icon">📄</div>
+        <div>
+          <div class="sec-title">Etapa 5 — Coleta de Dados e Elaboração do Termo</div>
+          <div class="sec-sub">Secretaria coleta os dados (se aplicável) — Advogada Assistente elabora o termo</div>
+        </div>
+      </div>
+
+      <div class="etapas-grid">
+        <!-- 5A -->
+        <div class="et-card">
+          <div class="et-head" onclick="toggleEt(this)">
+            <div class="et-num-wrap"><div class="et-num c5">5A</div><div class="et-ferr">WhatsApp</div></div>
+            <div class="et-info">
+              <div class="et-title">Confrontante concorda em repassar dados — coletar e encaminhar</div>
+              <div class="et-sub">Secretaria solicita dados, Advogada Assistente elabora o termo preenchido</div>
+              <span class="resp-badge ambos">Secretaria + Advogada Assistente</span>
+            </div>
+            <div class="et-chev">⌄</div>
+          </div>
+          <div class="et-body">
+            <div class="chk-card" style="margin-bottom:12px">
+              <div class="chk-title">Secretaria — prazo: até 1 dia útil após aviso de Isabela</div>
+              <div class="chk-items">
+                <div class="chk-item"><input type="checkbox" id="c5a"><label for="c5a">Enviar mensagem de solicitação de dados ao confrontante (template abaixo)</label></div>
+                <div class="chk-item"><input type="checkbox" id="c5b"><label for="c5b">Aguardar retorno com nome completo, CPF e endereço</label></div>
+                <div class="chk-item"><input type="checkbox" id="c5c"><label for="c5c">Encaminhar dados à Advogada Assistente para elaboração do termo</label></div>
+              </div>
+            </div>
+            <div class="chk-card" style="margin-bottom:12px">
+              <div class="chk-title">Advogada Assistente — prazo: D+2 após receber os dados</div>
+              <div class="chk-items">
+                <div class="chk-item"><input type="checkbox" id="c5d"><label for="c5d">Elaborar o termo de anuência com os dados do confrontante preenchidos</label></div>
+                <div class="chk-item"><input type="checkbox" id="c5e"><label for="c5e">Identificar o lado da confrontação no campo correspondente do termo</label></div>
+                <div class="chk-item"><input type="checkbox" id="c5f"><label for="c5f">Enviar o termo à Secretaria para envio ao confrontante</label></div>
+              </div>
+            </div>
+            <div class="alert navy">
+              <div class="ai">⏱️</div>
+              <div>A Secretaria deve enviar o termo ao confrontante em até <strong>1 dia útil</strong> após o recebimento da Advogada Assistente.</div>
+            </div>
+
+            <div class="sub-t">Template — Solicitação de dados ao confrontante</div>
+            <div class="msg-wrap">
+              <div class="msg-header">
+                <div class="msg-tipo">Mensagem — Solicitação de dados pessoais</div>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div class="msg-dest">Para: confrontante</div>
+                  <button class="msg-copy" onclick="copyMsg(this)">Copiar</button>
+                </div>
+              </div>
+              <div class="msg-body">Bom dia, [Nome do confrontante].
+
+Agradecemos pela conversa com a Dra. Isabela. Para que possamos elaborar o termo de anuência com os seus dados, precisamos das seguintes informações:
+
+- Nome completo
+- CPF
+- Endereço completo (logradouro, número, bairro, cidade)
+
+Essas informações serão utilizadas exclusivamente para preenchimento do termo, conforme explicado pela Dra. Isabela.
+
+Pode nos enviar aqui pelo WhatsApp mesmo.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5B -->
+        <div class="et-card">
+          <div class="et-head" onclick="toggleEt(this)">
+            <div class="et-num-wrap"><div class="et-num c6">5B</div><div class="et-ferr">Documento</div></div>
+            <div class="et-info">
+              <div class="et-title">Confrontante não quer repassar dados — termo com campo em branco</div>
+              <div class="et-sub">Advogada Assistente elabora o termo com espaço para preenchimento manual</div>
+              <span class="resp-badge advogada">Advogada Assistente — execução</span>
+            </div>
+            <div class="et-chev">⌄</div>
+          </div>
+          <div class="et-body">
+            <div class="chk-card" style="margin-bottom:12px">
+              <div class="chk-title">Advogada Assistente — prazo: D+2 após aviso de Isabela</div>
+              <div class="chk-items">
+                <div class="chk-item"><input type="checkbox" id="c5g"><label for="c5g">Elaborar o termo com os campos de nome, CPF e endereço em branco para preenchimento pelo confrontante</label></div>
+                <div class="chk-item"><input type="checkbox" id="c5h"><label for="c5h">Identificar o lado da confrontação já preenchido no campo correspondente</label></div>
+                <div class="chk-item"><input type="checkbox" id="c5i"><label for="c5i">Enviar o termo à Secretaria para envio ao confrontante</label></div>
+              </div>
+            </div>
+            <div class="alert gold">
+              <div class="ai">ℹ️</div>
+              <div>Neste caso, o confrontante preencherá os próprios dados no termo ao assinar. A Secretaria deve orientá-lo sobre isso ao enviar o documento.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ETAPA 6 -->
+    <div class="wrap" id="e6" style="margin-top:36px">
+      <div class="sec-head">
+        <div class="sec-icon">✍️</div>
+        <div>
+          <div class="sec-title">Etapa 6 — Envio do Termo e Orientação para Assinatura</div>
+          <div class="sec-sub">Secretaria envia o termo e orienta conforme a modalidade de assinatura</div>
+        </div>
+      </div>
+
+      <div class="etapas-grid">
+        <div class="et-card">
+          <div class="et-head" onclick="toggleEt(this)">
+            <div class="et-num-wrap"><div class="et-num c7">6</div><div class="et-ferr">WhatsApp</div></div>
+            <div class="et-info">
+              <div class="et-title">Enviar o termo e verificar modalidade de assinatura</div>
+              <div class="et-sub">Gov.br (preferencial) ou assinatura física — fluxos distintos</div>
+              <span class="resp-badge secretaria">Secretaria — execução</span>
+            </div>
+            <div class="et-chev">⌄</div>
+          </div>
+          <div class="et-body">
+            <div class="alert navy" style="margin-bottom:14px">
+              <div class="ai">📌</div>
+              <div>A assinatura só pode ser realizada de duas formas: <strong>pelo Gov.br</strong> (preferencial — digital com validade jurídica) ou <strong>a mão com reconhecimento de firma</strong>. Não há outra opção aceita.</div>
+            </div>
+
+            <!-- CAMINHOS DECISÃO -->
+            <div class="sub-t">Caminhos conforme a situação do confrontante</div>
+            <div class="dec-grid">
+              <div class="dec-item">
+                <div class="dec-head gov">Tem conta Gov.br — assina digitalmente</div>
+                <div class="dec-body">Enviar o template de instruções Gov.br (abaixo). O confrontante assina pelo app e envia o PDF assinado por WhatsApp. Não precisa imprimir.</div>
+              </div>
+              <div class="dec-item">
+                <div class="dec-head fisico">Não tem / não consegue Gov.br — assina a mão</div>
+                <div class="dec-body">Enviar o template de assinatura física (abaixo). Confrontante imprime, assina e o cliente recolhe o documento físico e entrega ao escritório. Reconhecimento de firma necessário.</div>
+              </div>
+              <div class="dec-item">
+                <div class="dec-head sim">Tem firma aberta no cartório</div>
+                <div class="dec-body">Perguntar em qual cartório. A Advogada Assistente se deslocará para reconhecer a firma. Custo informado ao cliente com chave Pix do escritório antes do deslocamento.</div>
+              </div>
+              <div class="dec-item">
+                <div class="dec-head sem-firma">Não tem firma aberta</div>
+                <div class="dec-body">Orientar com o template específico (abaixo). Verificar disponibilidade do confrontante para ir ao cartório abrir firma. Tom cuidadoso — lembrar que ele é colaborador.</div>
+              </div>
+            </div>
+
+            <!-- Template: Gov.br -->
+            <div class="sub-t" style="margin-top:20px">Template — Assinatura via Gov.br</div>
+            <div class="msg-wrap">
+              <div class="msg-header">
+                <div class="msg-tipo">Mensagem — Orientação Gov.br (passo a passo)</div>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div class="msg-dest">Para: confrontante</div>
+                  <button class="msg-copy" onclick="copyMsg(this)">Copiar</button>
+                </div>
+              </div>
+              <div class="msg-body">Bom dia, [Nome].
+
+Segue o termo de anuência para sua assinatura. O senhor(a) pode assinar digitalmente pelo Gov.br, sem precisar imprimir nada.
+
+Passo a passo:
+
+1. Baixe o aplicativo "Gov.br" no seu celular (disponível na App Store e Google Play) — ou acesse gov.br no computador
+
+2. Faça login com seu CPF e senha (ou crie a conta, se ainda não tiver)
+
+3. No menu, procure por "Assinar Documentos" ou acesse: assinatura.iti.br
+
+4. Clique em "Selecionar documento" e carregue o arquivo PDF que estou enviando junto com esta mensagem
+
+5. Assine digitalmente e salve o PDF assinado
+
+6. Envie o PDF assinado aqui pelo WhatsApp
+
+Caso tenha qualquer dificuldade em algum passo, é só me chamar que te oriento.</div>
+            </div>
+
+            <!-- Template: Física -->
+            <div class="sub-t" style="margin-top:8px">Template — Assinatura física</div>
+            <div class="msg-wrap">
+              <div class="msg-header">
+                <div class="msg-tipo">Mensagem — Orientação assinatura física</div>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div class="msg-dest">Para: confrontante</div>
+                  <button class="msg-copy" onclick="copyMsg(this)">Copiar</button>
+                </div>
+              </div>
+              <div class="msg-body">Bom dia, [Nome].
+
+Segue o termo de anuência para sua assinatura.
+
+Como o senhor(a) prefere assinar a mão, o processo é o seguinte:
+
+1. Imprima o documento que estou enviando
+
+2. Assine no campo indicado, na ultima pagina
+
+3. Como o documento precisa ter a firma reconhecida em cartório, precisaremos da via física assinada
+
+O seu vizinho(a) [Nome do cliente] passará para recolher o documento. Combinaremos o dia e horário com ele(a) para que seja conveniente para o senhor(a).
+
+Qualquer dúvida pode me chamar.</div>
+            </div>
+
+            <!-- Template: Sem firma aberta -->
+            <div class="sub-t" style="margin-top:8px">Template — Confrontante sem firma aberta</div>
+            <div class="msg-wrap">
+              <div class="msg-header">
+                <div class="msg-tipo">Mensagem — Sem firma aberta (tom cuidadoso)</div>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div class="msg-dest">Para: confrontante</div>
+                  <button class="msg-copy" onclick="copyMsg(this)">Copiar</button>
+                </div>
+              </div>
+              <div class="msg-body">Bom dia, [Nome].
+
+Obrigada pela sua disposição em colaborar com esse processo.
+
+Para que a assinatura do termo de anuência tenha validade jurídica, é necessário o reconhecimento de firma ou a assinatura pelo Gov.br. Verificamos que o senhor(a) não possui firma aberta em cartório.
+
+Temos duas opções para o senhor(a):
+
+A primeira é assinar pelo Gov.br, pelo celular ou computador, sem precisar sair de casa. Posso te orientar no passo a passo, é simples.
+
+A segunda é comparecer a um cartório de notas para abertura de firma e assinatura do documento no mesmo momento. Posso indicar o cartório mais próximo, se preferir.
+
+Qual das opções seria mais conveniente para o senhor(a)?</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ETAPA 7 -->
+    <div class="wrap" id="e7" style="margin-top:36px">
+      <div class="sec-head">
+        <div class="sec-icon">📁</div>
+        <div>
+          <div class="sec-title">Etapa 7 — Recebimento, Reconhecimento e Arquivo</div>
+          <div class="sec-sub">Fluxo diverge conforme a modalidade de assinatura</div>
+        </div>
+      </div>
+
+      <div class="etapas-grid">
+        <!-- 7A: Gov.br -->
+        <div class="et-card">
+          <div class="et-head" onclick="toggleEt(this)">
+            <div class="et-num-wrap"><div class="et-num c8">7A</div><div class="et-ferr">Gov.br</div></div>
+            <div class="et-info">
+              <div class="et-title">Recebimento digital — assinatura via Gov.br</div>
+              <div class="et-sub">Secretaria recebe, nomeia e arquiva na pasta do caso</div>
+              <span class="resp-badge secretaria">Secretaria — execução</span>
+            </div>
+            <div class="et-chev">⌄</div>
+          </div>
+          <div class="et-body">
+            <div class="chk-card">
+              <div class="chk-title">Ações</div>
+              <div class="chk-items">
+                <div class="chk-item"><input type="checkbox" id="c7a"><label for="c7a">Receber o PDF assinado via WhatsApp</label></div>
+                <div class="chk-item"><input type="checkbox" id="c7b"><label for="c7b">Verificar se o documento está assinado (verificar QR Code ou assinatura visível no PDF)</label></div>
+                <div class="chk-item"><input type="checkbox" id="c7c"><label for="c7c">Nomear: Anuencia_[Nome do confrontante]_[Lado]_[Data].pdf</label></div>
+                <div class="chk-item"><input type="checkbox" id="c7d"><label for="c7d">Salvar na subpasta "Confrontantes" da pasta do caso no Drive</label></div>
+                <div class="chk-item"><input type="checkbox" id="c7e"><label for="c7e">Registrar no LinkLei: confrontante, data de recebimento, modalidade</label></div>
+                <div class="chk-item"><input type="checkbox" id="c7f"><label for="c7f">Atualizar controle de pendências de confrontantes no caso</label></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7B: Física -->
+        <div class="et-card">
+          <div class="et-head" onclick="toggleEt(this)">
+            <div class="et-num-wrap"><div class="et-num c4">7B</div><div class="et-ferr">Físico</div></div>
+            <div class="et-info">
+              <div class="et-title">Recebimento físico — reconhecimento de firma</div>
+              <div class="et-sub">Cliente entrega ao escritório — Advogada Assistente vai ao cartório</div>
+              <span class="resp-badge ambos">Secretaria + Advogada Assistente</span>
+            </div>
+            <div class="et-chev">⌄</div>
+          </div>
+          <div class="et-body">
+            <div class="g2" style="margin-bottom:12px">
+              <div class="chk-card">
+                <div class="chk-title">Secretaria</div>
+                <div class="chk-items">
+                  <div class="chk-item"><input type="checkbox" id="c7g"><label for="c7g">Informar ao cliente que ele deve recolher o documento físico assinado com o confrontante e entregar ao escritório</label></div>
+                  <div class="chk-item"><input type="checkbox" id="c7h"><label for="c7h">Após receber confirmação do cliente que o documento está em mãos, confirmar a entrega ao escritório</label></div>
+                  <div class="chk-item"><input type="checkbox" id="c7i"><label for="c7i">Enviar ao cliente informação de custo do reconhecimento de firma com chave Pix do escritório (após confirmar valor com a Advogada Assistente)</label></div>
+                  <div class="chk-item"><input type="checkbox" id="c7j"><label for="c7j">Após reconhecimento: digitalizar, nomear e arquivar conforme padrão 7A</label></div>
+                </div>
+              </div>
+              <div class="chk-card">
+                <div class="chk-title">Advogada Assistente</div>
+                <div class="chk-items">
+                  <div class="chk-item"><input type="checkbox" id="c7k"><label for="c7k">Verificar em qual cartório o confrontante tem firma aberta</label></div>
+                  <div class="chk-item"><input type="checkbox" id="c7l"><label for="c7l">Confirmar o valor do reconhecimento de firma e repassar à Secretaria para cobrança ao cliente</label></div>
+                  <div class="chk-item"><input type="checkbox" id="c7m"><label for="c7m">Aguardar confirmação de pagamento pelo cliente antes de se deslocar</label></div>
+                  <div class="chk-item"><input type="checkbox" id="c7n"><label for="c7n">Deslocar ao cartório para reconhecimento de firma</label></div>
+                  <div class="chk-item"><input type="checkbox" id="c7o"><label for="c7o">Entregar o documento reconhecido à Secretaria para digitalização e arquivo</label></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sub-t">Template — Informar cliente sobre entrega e custo</div>
+            <div class="msg-wrap">
+              <div class="msg-header">
+                <div class="msg-tipo">Mensagem — Cliente: recolher documento e custo</div>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div class="msg-dest">Para: cliente</div>
+                  <button class="msg-copy" onclick="copyMsg(this)">Copiar</button>
+                </div>
+              </div>
+              <div class="msg-body">Bom dia, [Nome].
+
+O(a) [Nome do confrontante] assinou o termo de anuência. Para darmos continuidade, precisamos que o senhor(a) recolha o documento assinado com o(a) [Nome do confrontante] e entregue ao escritório.
+
+Após a entrega, nossa equipe levará o documento ao cartório para o reconhecimento de firma. O custo desse serviço é de R$ [valor], que será repassado ao senhor(a).
+
+Chave Pix do escritorio: [chave Pix]
+
+Qualquer dúvida estou à disposição.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXCEÇÕES -->
+    <div class="wrap" id="excecoes" style="margin-top:40px">
+      <div class="sec-head">
+        <div class="sec-icon">⚠️</div>
+        <div>
+          <div class="sec-title">Exceções e Escalonamento</div>
+          <div class="sec-sub">Situações fora do fluxo padrão — sempre escalar para Isabela</div>
+        </div>
+      </div>
+      <div class="exc-list">
+        <div class="exc-item">
+          <div class="exc-trigger">Cliente não envia os contatos no prazo de 7 dias úteis</div>
+          <div class="exc-acao">Escalar para Isabela após o D+7 sem retorno. Não definir novo prazo sem instrução de Isabela.</div>
+        </div>
+        <div class="exc-item">
+          <div class="exc-trigger">Cliente informa dificuldade em conseguir algum contato</div>
+          <div class="exc-acao">Escalar imediatamente para Isabela. Iniciar contato com os confrontantes que já foram fornecidos e registrar a pendência dos demais.</div>
+        </div>
+        <div class="exc-item">
+          <div class="exc-trigger">Confrontante não responde após 2 tentativas</div>
+          <div class="exc-acao">Escalar para Isabela após a segunda tentativa sem resposta. Registrar as duas tentativas no LinkLei com datas e meios utilizados.</div>
+        </div>
+        <div class="exc-item">
+          <div class="exc-trigger">Confrontante se recusa a assinar após a ligação com Isabela</div>
+          <div class="exc-acao">Escalar para Isabela imediatamente. Isabela define a estratégia — notificação cartorária, ausência justificada ou contorno técnico. Não comunicar ao cliente sem instrução de Isabela.</div>
+        </div>
+        <div class="exc-item">
+          <div class="exc-trigger">Confrontante concorda verbalmente mas não devolve o termo assinado</div>
+          <div class="exc-acao">Secretaria envia lembrete gentil após D+5 do envio do termo. Se sem resposta no D+10, escalar para Isabela.</div>
+        </div>
+        <div class="exc-item">
+          <div class="exc-trigger">Confrontante não tem Gov.br e não pode ir ao cartório abrir firma</div>
+          <div class="exc-acao">Escalar para Isabela para definir encaminhamento. Não sugerir alternativas ao confrontante sem instrução.</div>
+        </div>
+        <div class="exc-item">
+          <div class="exc-trigger">Confrontante tem dúvidas jurídicas específicas que a Secretaria não sabe responder</div>
+          <div class="exc-acao">Não responder. Registrar a dúvida e escalar para Isabela. Informar ao confrontante que a advogada retornará com mais detalhes.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ENCERRAMENTO -->
+    <div class="wrap" id="encerramento" style="margin-top:40px">
+      <div class="sec-head">
+        <div class="sec-icon">🏁</div>
+        <div>
+          <div class="sec-title">Encerramento — Critérios de Conclusão</div>
+          <div class="sec-sub">Este POP está concluído somente quando todas as condições abaixo forem atendidas para todos os confrontantes</div>
+        </div>
+      </div>
+      <div class="enc-grid">
+        <div class="enc-item"><div class="enc-check">✓</div><div class="enc-text">Todos os confrontantes com termo assinado recebido (digital ou físico)</div></div>
+        <div class="enc-item"><div class="enc-check">✓</div><div class="enc-text">Documentos nomeados e salvos na subpasta "Confrontantes" no Drive</div></div>
+        <div class="enc-item"><div class="enc-check">✓</div><div class="enc-text">Reconhecimentos de firma realizados nos documentos físicos (quando aplicável)</div></div>
+        <div class="enc-item"><div class="enc-check">✓</div><div class="enc-text">Controle de pendências atualizado no LinkLei</div></div>
+        <div class="enc-item"><div class="enc-check">✓</div><div class="enc-text">Confrontantes que se recusaram: situação escalada para Isabela e registrada</div></div>
+        <div class="enc-item"><div class="enc-check">✓</div><div class="enc-text">Isabela informada da conclusão para seguir para o próximo ciclo do Pró-Ato</div></div>
+      </div>
+      <div class="alert red" style="margin-top:4px">
+        <div class="ai">🔴</div>
+        <div>Se um ou mais confrontantes se recusaram a assinar, o POP só é considerado encerrado após a definição de estratégia por Isabela e o registro da decisão no sistema.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="ver-bar">
+    <span>IMADV — Isabela Magalhães Advocacia</span>
+    <span>POP_ANUENCIA_CONFRONTANTES_IMADV_v29042026</span>
+    <span>Versão v29042026</span>
+  </div>
+
+</div>
+
+<script>
+function toggleEt(headEl){
+  const card = headEl.closest('.et-card');
+  card.classList.toggle('open');
+}
+function goTo(id){
+  const el = document.getElementById(id) || document.querySelector('.et-card');
+  const target = id === 'e1' ? document.querySelector('#e1') : document.getElementById(id);
+  if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
+}
+function copyMsg(btn){
+  const body = btn.closest('.msg-wrap').querySelector('.msg-body');
+  navigator.clipboard.writeText(body.innerText).then(()=>{
+    btn.textContent = 'Copiado';
+    btn.classList.add('copied');
+    setTimeout(()=>{ btn.textContent = 'Copiar'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+function copyWpp(btn){
+  const body = btn.closest('.wpp-card').querySelector('.wpp-body');
+  navigator.clipboard.writeText(body.innerText).then(()=>{
+    btn.textContent = 'Copiado';
+    btn.classList.add('copied');
+    setTimeout(()=>{ btn.textContent = 'Copiar'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+document.querySelectorAll('input[type=checkbox]').forEach(cb=>{
+  const key = 'pop_confrontantes_' + cb.id;
+  if(localStorage.getItem(key) === 'true'){
+    cb.checked = true;
+    const lbl = cb.nextElementSibling;
+    if(lbl) lbl.classList.add('done');
+  }
+  cb.addEventListener('change', function(){
+    localStorage.setItem(key, this.checked);
+    const lbl = this.nextElementSibling;
+    if(lbl){ this.checked ? lbl.classList.add('done') : lbl.classList.remove('done'); }
+  });
+});
+
+// Abrir primeiro card automaticamente
+document.querySelector('.et-card')?.classList.add('open');
+</script>
+</body>
+</html>

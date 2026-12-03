@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Procedimentos operacionais padrão do IMADV.">
+  <title>POPs IMADV</title>
+  <style>
+    :root {
+      --navy: #1A2E4A;
+      --navy-deep: #0F1E32;
+      --gold: #B8985A;
+      --gold-pale: #F0E6D0;
+      --cream: #F7F3EE;
+      --cream-dark: #EDE7DF;
+      --text: #2A2420;
+      --muted: #7A7068;
+      --white: #fff;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 1.0625rem;
+      line-height: 1.55;
+      color: var(--text);
+      background: var(--cream);
+    }
+    header {
+      background: var(--navy-deep);
+      color: var(--white);
+      padding: 1.75rem 1.25rem 1.5rem;
+    }
+    header .wrap, main, footer {
+      max-width: 40rem;
+      margin: 0 auto;
+    }
+    h1 {
+      margin: 0 0 0.35rem;
+      font-family: Georgia, "Palatino Linotype", Palatino, "Times New Roman", serif;
+      font-weight: 700;
+      font-size: 1.85rem;
+      letter-spacing: 0.01em;
+    }
+    .lede {
+      margin: 0;
+      color: var(--gold-pale);
+      font-size: 0.98rem;
+    }
+    .atualizado {
+      margin: 0.85rem 0 0;
+      font-size: 0.8rem;
+      letter-spacing: 0.02em;
+      text-transform: lowercase;
+      color: rgba(240, 230, 208, 0.75);
+    }
+    main { padding: 1.25rem 1.25rem 2.5rem; }
+    .cat {
+      background: var(--white);
+      border: 1px solid var(--cream-dark);
+      border-radius: 0.75rem;
+      padding: 1.15rem 1.15rem 0.85rem;
+      margin: 0 0 1rem;
+    }
+    .cat h2 {
+      margin: 0;
+      font-family: Georgia, "Palatino Linotype", Palatino, "Times New Roman", serif;
+      font-size: 1.25rem;
+      color: var(--navy);
+    }
+    .blurb {
+      margin: 0.3rem 0 0.7rem;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    li { border-top: 1px solid var(--cream-dark); }
+    li:first-child { border-top: 0; }
+    a {
+      display: block;
+      padding: 0.8rem 0.15rem;
+      color: var(--navy);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    a:hover, a:focus-visible {
+      color: #B8985A;
+      text-decoration: underline;
+    }
+    footer {
+      padding: 0 1.25rem 2rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    @media (min-width: 640px) {
+      header { padding: 2.25rem 1.5rem 1.75rem; }
+      h1 { font-size: 2.15rem; }
+      main { padding-top: 1.75rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>POPs IMADV</h1>
+      <p class="lede">Procedimentos operacionais padrão do escritório.</p>
+      <p class="atualizado">atualizado em 3 de dezembro de 2026</p>
+    </div>
+  </header>
+  <main>
+    <section class="cat" aria-labelledby="cat-comercial">
+      <h2 id="cat-comercial">Comercial</h2>
+      <p class="blurb">Captação, formalização, atendimento e comunicação com o cliente.</p>
+      <ul>
+        <li><a href="comercial/fluxo-comercial.html">Fluxo Comercial</a></li>
+        <li><a href="comercial/follow-up-comercial.html">Follow-up Comercial</a></li>
+        <li><a href="comercial/pos-reuniao.html">Pós-Reunião e Decisão Comercial</a></li>
+        <li><a href="comercial/formalizacao-da-contratacao.html">Formalização da Contratação</a></li>
+        <li><a href="comercial/preenchimento-de-contratos-e-procuracoes.html">Preenchimento de Contratos e Procurações</a></li>
+        <li><a href="comercial/conversao-e-abertura-de-caso.html">Conversão e Abertura de Caso</a></li>
+        <li><a href="comercial/atendimento-a-cliente-ativo.html">Atendimento a Cliente Ativo</a></li>
+        <li><a href="comercial/gestao-de-reclamacoes.html">Gestão de Reclamações e Insatisfação</a></li>
+        <li><a href="comercial/comunicacao-por-e-mail.html">Comunicação por E-mail</a></li>
+        <li><a href="comercial/gestao-de-documentos-de-clientes.html">Gestão de Documentos de Clientes</a></li>
+        <li><a href="comercial/checklist-padrao-de-documentos.html">Checklist Padrão de Documentos</a></li>
+        <li><a href="comercial/gestao-de-retorno.html">Gestão de Retorno</a></li>
+      </ul>
+    </section>
+    <section class="cat" aria-labelledby="cat-judicial">
+      <h2 id="cat-judicial">Judicial</h2>
+      <p class="blurb">Peças, peticionamento e encerramento de caso.</p>
+      <ul>
+        <li><a href="judicial/peticionamento.html">Peticionamento</a></li>
+        <li><a href="judicial/encerramento-de-caso.html">Encerramento de Caso</a></li>
+      </ul>
+    </section>
+    <section class="cat" aria-labelledby="cat-extrajudicial">
+      <h2 id="cat-extrajudicial">Extrajudicial</h2>
+      <p class="blurb">Rota imobiliária, due diligence, certidões, MCMV e usucapião.</p>
+      <ul>
+        <li><a href="extrajudicial/rota-imobiliaria.html">Rota Imobiliária (visão geral do método)</a></li>
+        <li><a href="extrajudicial/due-diligence-base-imobiliaria.html">Due Diligence Base Imobiliária</a></li>
+        <li><a href="extrajudicial/anuencia-de-confrontantes.html">Anuência de Confrontantes</a></li>
+        <li><a href="extrajudicial/certidao-para-fins-de-usucapiao.html">Certidão para Fins de Usucapião</a></li>
+        <li><a href="extrajudicial/certidoes-negativas-de-distribuidores.html">Certidões Negativas de Distribuidores</a></li>
+        <li><a href="extrajudicial/certificado-notarizado-digital.html">Certificado Notarizado Digital (e-Notariado)</a></li>
+        <li><a href="extrajudicial/emissao-de-certidoes-ri.html">Emissão de Certidões no Registro de Imóveis</a></li>
+        <li><a href="extrajudicial/fase-3-protocolo-ri.html">Fase 3: Protocolo no RI e Encerramento</a></li>
+        <li><a href="extrajudicial/checklist-dossie-usucapiao.html">Checklist Dossiê de Usucapião Extrajudicial</a></li>
+        <li><a href="extrajudicial/transmissao-mcmv-fase-1.html">Transmissão MCMV Fase 1</a></li>
+        <li><a href="extrajudicial/transmissao-mcmv-fase-2.html">Transmissão MCMV Fase 2</a></li>
+        <li><a href="extrajudicial/usucapiao-fase-1-instrucao-tecnica.html">Usucapião Extrajudicial: Fase 1 - Instrução Técnica</a></li>
+        <li><a href="extrajudicial/usucapiao-fase-2-ata-notarial.html">Usucapião Extrajudicial: Fase 2 - Ata Notarial</a></li>
+      </ul>
+    </section>
+    <section class="cat" aria-labelledby="cat-financeiro">
+      <h2 id="cat-financeiro">Financeiro</h2>
+      <p class="blurb">Cobrança, Asaas e gestão financeira do cliente.</p>
+      <ul>
+        <li><a href="financeiro/gestao-financeira.html">Gestão Financeira</a></li>
+        <li><a href="financeiro/gestao-financeira-cliente-ativo.html">Gestão Financeira do Cliente Ativo</a></li>
+      </ul>
+    </section>
+  </main>
+  <footer>
+    <p>29 procedimentos. IMADV · Isabela Magalhães Advocacia.</p>
+  </footer>
+</body>
+</html>

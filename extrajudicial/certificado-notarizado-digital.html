@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POP — Certificado Notarizado Digital (e-Notariado) | IMADV</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#1A2E4A;--navy-deep:#0F1E32;--gold:#B8985A;--gold-pale:#F0E6D0;
+  --cream:#F7F3EE;--cream-d:#EDE7DF;--muted:#8A8178;--text:#2A2420;
+  --white:#fff;--line:#DDD5CC;--green:#2E6B45;--red:#C0392B;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--cream);font-family:'DM Sans',sans-serif;color:var(--text)}
+
+.sidebar{position:fixed;left:0;top:0;width:64px;height:100vh;background:var(--navy-deep);display:flex;flex-direction:column;align-items:center;padding:16px 0;z-index:100;gap:1px;overflow-y:auto}
+.sidebar-logo{width:40px;height:40px;border-radius:8px;overflow:hidden;margin-bottom:10px;border:1px solid rgba(184,152,90,.3);flex-shrink:0}
+.sidebar-logo img{width:100%;height:100%;object-fit:cover}
+.nav-dot{width:40px;height:34px;border-radius:7px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(255,255,255,.3);font-size:11px;border:none;background:transparent;transition:all .2s;position:relative;flex-shrink:0;font-weight:700}
+.nav-dot:hover,.nav-dot.active{color:var(--gold);background:rgba(184,152,90,.14)}
+.nav-dot .tip{position:absolute;left:54px;background:var(--navy);color:#fff;font-size:11px;padding:5px 10px;border-radius:5px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s;border-left:2px solid var(--gold);z-index:200}
+.nav-dot:hover .tip{opacity:1}
+.nav-sep{width:30px;height:1px;background:rgba(255,255,255,.07);margin:2px 0;flex-shrink:0}
+.main{margin-left:64px}
+
+.hero{background:var(--navy-deep);padding:44px 60px 40px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-80px;right:-80px;width:340px;height:340px;border-radius:50%;border:60px solid rgba(184,152,90,.06);pointer-events:none}
+.hero-top{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.hero-badge{background:rgba(184,152,90,.15);border:1px solid rgba(184,152,90,.3);color:var(--gold);font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:5px 13px;border-radius:20px}
+.hero-code{color:rgba(255,255,255,.28);font-size:11px;letter-spacing:1px}
+.hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(24px,4vw,42px);font-weight:700;color:#fff;line-height:1.12;max-width:640px;margin-bottom:10px}
+.hero h1 span{color:var(--gold)}
+.hero-sub{color:rgba(255,255,255,.4);font-size:13px;font-weight:300;max-width:560px;line-height:1.75;margin-bottom:26px}
+.hero-stats{display:flex;gap:28px;flex-wrap:wrap}
+.stat{display:flex;flex-direction:column}
+.stat-val{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:700;color:var(--gold)}
+.stat-lbl{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.28);margin-top:2px}
+
+.gatilho-bar{background:var(--navy);padding:18px 60px;border-bottom:3px solid var(--gold);display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap}
+.gatilho-col{display:flex;flex-direction:column;gap:3px}
+.gatilho-label{font-size:9.5px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(184,152,90,.6);margin-bottom:3px}
+.gatilho-text{font-size:13px;font-weight:600;color:#fff;line-height:1.55}
+.gatilho-sep{width:1px;min-height:50px;background:rgba(255,255,255,.1);flex-shrink:0;align-self:stretch}
+.gatilho-detalhe{font-size:12px;color:rgba(255,255,255,.45);line-height:1.7;max-width:420px}
+.gatilho-detalhe strong{color:rgba(255,255,255,.75)}
+
+.prereq-bar{background:#0F1E32;padding:14px 60px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,.07)}
+.prereq-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.28);font-weight:600;flex-shrink:0;margin-right:4px}
+.prereq-item{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;font-size:11px;font-weight:600;background:rgba(46,107,69,.15);border:1px solid rgba(46,107,69,.3);color:#7FC99A}
+.prereq-item.warn{background:rgba(184,152,90,.1);border-color:rgba(184,152,90,.3);color:var(--gold)}
+
+.content{padding:0 0 80px}
+.wrap{padding:32px 60px 0}
+
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:12px;border-bottom:2px solid var(--line)}
+.sec-icon{width:36px;height:36px;border-radius:9px;background:var(--navy);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.sec-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:var(--navy)}
+.sec-sub{font-size:11px;color:var(--muted);margin-top:1px}
+
+/* CONCEITO */
+.conceito-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.conceito-card{background:var(--white);border:1px solid var(--line);border-radius:11px;padding:16px 18px}
+.conceito-titulo{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.conceito-texto{font-size:12.5px;line-height:1.75;color:var(--text)}
+.conceito-texto strong{color:var(--navy);font-weight:600}
+
+/* ETAPAS */
+.etapas-grid{display:flex;flex-direction:column;gap:12px}
+.et-card{background:var(--white);border:1px solid var(--line);border-radius:13px;overflow:hidden;transition:all .22s;cursor:pointer}
+.et-card:hover{box-shadow:0 6px 24px rgba(26,46,74,.1);border-color:var(--gold)}
+.et-card.open{border-color:rgba(184,152,90,.4)}
+.et-head{display:flex;align-items:center;background:var(--cream-d);border-bottom:1px solid var(--line)}
+.et-num-wrap{padding:16px 18px;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;flex-shrink:0}
+.et-num{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:700;color:#fff}
+.et-ferr{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);text-align:center;line-height:1.2;margin-top:2px}
+.et-info{flex:1;padding:14px 18px}
+.et-title{font-size:13.5px;font-weight:600;color:var(--navy);margin-bottom:2px}
+.et-sub{font-size:11px;color:var(--muted)}
+.et-chev{padding:14px 18px;font-size:16px;color:var(--muted);transition:transform .22s;user-select:none;flex-shrink:0}
+.et-card.open .et-chev{transform:rotate(180deg)}
+.et-body{display:none;padding:20px 22px;animation:fdIn .2s ease}
+.et-card.open .et-body{display:block}
+@keyframes fdIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+
+.c1{background:#0F2A3A}
+.c2{background:#1A2E4A}
+.c3{background:#2A3A1A}
+.c4{background:#3A2A10}
+.c5{background:#1A4A4A}
+.c6{background:#2E6B45}
+
+.sub-t{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:700;margin:16px 0 10px;display:flex;align-items:center;gap:8px}
+.sub-t::after{content:'';flex:1;height:1px;background:var(--line)}
+.alert{display:flex;align-items:flex-start;gap:11px;padding:12px 16px;border-radius:8px;font-size:12.5px;line-height:1.65;margin:8px 0}
+.alert.gold{background:var(--gold-pale);border-left:3px solid var(--gold);color:var(--navy)}
+.alert.red{background:#FDF1F0;border-left:3px solid var(--red);color:#7B241C}
+.alert.green{background:#EFF7F2;border-left:3px solid var(--green);color:#1A4A2E}
+.alert.navy{background:rgba(26,46,74,.06);border-left:3px solid var(--navy);color:var(--navy)}
+.ai{font-size:15px;flex-shrink:0;margin-top:1px}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.chk-card{background:var(--cream);border:1px solid var(--line);border-radius:9px;padding:13px 16px}
+.chk-title{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.chk-items{display:flex;flex-direction:column;gap:6px}
+.chk-item{font-size:12.5px;line-height:1.5;display:flex;align-items:flex-start;gap:7px}
+.chk-item input[type=checkbox]{flex-shrink:0;margin-top:3px;accent-color:var(--navy);cursor:pointer;width:13px;height:13px}
+.chk-item label{cursor:pointer;line-height:1.5}
+.chk-item label.done{text-decoration:line-through;color:var(--muted)}
+
+/* TEMPLATE MENSAGEM */
+.msg-wrap{margin:14px 0}
+.msg-header{display:flex;align-items:center;justify-content:space-between;background:var(--navy);padding:10px 16px;border-radius:10px 10px 0 0;gap:10px;flex-wrap:wrap}
+.msg-tipo{font-size:9.5px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:700}
+.msg-dest{font-size:11px;color:rgba(255,255,255,.4)}
+.msg-body{background:#1A2A3A;border-radius:0 0 10px 10px;padding:16px 20px;font-size:12px;line-height:1.95;color:rgba(255,255,255,.8);font-family:monospace;white-space:pre-wrap;word-break:break-word}
+.msg-copy{background:rgba(184,152,90,.15);border:1px solid rgba(184,152,90,.3);color:var(--gold);font-size:10.5px;font-weight:600;padding:5px 12px;border-radius:6px;cursor:pointer;transition:all .2s;letter-spacing:.5px;flex-shrink:0}
+.msg-copy:hover{background:rgba(184,152,90,.3)}
+.msg-copy.copied{background:rgba(46,107,69,.2);border-color:rgba(46,107,69,.4);color:#7FC99A}
+
+/* TEMPLATE JURIDICO */
+.jurid-card{background:var(--navy-deep);border:1px solid rgba(184,152,90,.2);border-radius:13px;overflow:hidden;margin-bottom:20px}
+.jurid-head{background:rgba(184,152,90,.1);padding:12px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(184,152,90,.15);gap:10px;flex-wrap:wrap}
+.jurid-titulo{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:700}
+.jurid-body{padding:18px 20px;font-size:12px;line-height:2;color:rgba(255,255,255,.75);font-family:monospace;white-space:pre-wrap;word-break:break-word}
+.jurid-field{color:rgba(184,152,90,.9);font-weight:700}
+.jurid-nota{padding:12px 18px;background:rgba(26,46,74,.4);border-top:1px solid rgba(255,255,255,.06);font-size:11.5px;color:rgba(255,255,255,.35);line-height:1.6;font-family:'DM Sans',sans-serif}
+
+.resp-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;font-size:10.5px;font-weight:600;margin-top:5px}
+.resp-badge.secretaria{background:rgba(26,46,74,.08);border:1px solid rgba(26,46,74,.2);color:var(--navy)}
+.resp-badge.cliente{background:rgba(46,107,69,.08);border:1px solid rgba(46,107,69,.2);color:var(--green)}
+.resp-badge.ambos{background:rgba(184,152,90,.1);border:1px solid rgba(184,152,90,.3);color:#7A5C1E}
+
+.tp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0}
+.tp-item{background:var(--white);border:1px solid var(--line);border-radius:9px;padding:10px 14px;font-size:12px;font-weight:500;color:var(--navy)}
+
+.prazo-card{background:linear-gradient(135deg,#1A1A0A,#2A2A10);border-radius:12px;padding:18px 22px;margin:8px 0;display:flex;align-items:center;gap:20px;border:1px solid rgba(184,152,90,.25)}
+.prazo-num{font-family:'Cormorant Garamond',serif;font-size:48px;font-weight:700;color:var(--gold);line-height:1;flex-shrink:0}
+.prazo-texto{font-size:12px;color:rgba(255,255,255,.55);line-height:1.75}
+.prazo-texto strong{color:#fff;display:block;font-size:13.5px;margin-bottom:3px}
+
+.exc-list{display:flex;flex-direction:column;gap:8px}
+.exc-item{background:var(--white);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.exc-trigger{background:#FDF1F0;padding:10px 14px;font-size:12px;font-weight:600;color:#7B241C;border-bottom:1px solid #F5C6C0}
+.exc-acao{padding:10px 14px;font-size:12px;line-height:1.65;color:var(--text)}
+
+.enc-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:18px}
+.enc-item{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:13px 16px;display:flex;align-items:center;gap:10px}
+.enc-check{width:22px;height:22px;border-radius:6px;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;flex-shrink:0}
+.enc-text{font-size:12.5px;line-height:1.45}
+
+.ver-bar{background:var(--navy-deep);display:flex;align-items:center;justify-content:space-between;padding:13px 60px;font-size:11px;color:rgba(255,255,255,.32);flex-wrap:wrap;gap:8px;margin-top:48px}
+.ver-bar span{color:var(--gold);font-weight:500}
+
+@media(max-width:768px){
+  .hero,.gatilho-bar,.prereq-bar,.wrap{padding-left:20px;padding-right:20px}
+  .g2,.conceito-grid,.enc-grid{grid-template-columns:1fr}
+  .ver-bar{padding:13px 20px}
+}
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="sidebar-logo"><img src="LOGO_PLACEHOLDER" alt="IMADV"></div>
+  <div class="nav-sep"></div>
+  <button class="nav-dot" onclick="goTo('gatilho')">G<span class="tip">Gatilho</span></button>
+  <button class="nav-dot" onclick="goTo('conceito')">O<span class="tip">O que é o certificado</span></button>
+  <button class="nav-dot" onclick="goTo('ativacao')">1<span class="tip">Etapa 1 — Acionamento</span></button>
+  <button class="nav-dot" onclick="goTo('verificacao')">2<span class="tip">Etapa 2 — Verificação</span></button>
+  <button class="nav-dot" onclick="goTo('cartorio')">3<span class="tip">Etapa 3 — Cartório</span></button>
+  <button class="nav-dot" onclick="goTo('solicitacao')">4<span class="tip">Etapa 4 — Solicitação</span></button>
+  <button class="nav-dot" onclick="goTo('agendamento')">5<span class="tip">Etapa 5 — Agendamento</span></button>
+  <button class="nav-dot" onclick="goTo('sessao')">6<span class="tip">Etapa 6 — Sessão</span></button>
+  <button class="nav-dot" onclick="goTo('confirmacao')">7<span class="tip">Etapa 7 — Confirmação</span></button>
+  <div class="nav-sep"></div>
+  <button class="nav-dot" onclick="goTo('excecoes')">!</button>
+  <button class="nav-dot" onclick="goTo('encerramento')">F<span class="tip">Encerramento</span></button>
+</nav>
+
+<div class="main">
+
+  <div class="hero">
+    <div class="hero-top">
+      <div class="hero-badge">POP Operacional</div>
+      <div class="hero-code">POP_CERTIFICADO_ENOTARIADO_IMADV_v29042026</div>
+    </div>
+    <h1>Certificado Notarizado Digital<br><span>via e-Notariado</span></h1>
+    <p class="hero-sub">Orientação a clientes e terceiros (testemunhas, vizinhos, herdeiros, cônjuges) para emissão do certificado que permite assinar documentos públicos por videoconferência, sem comparecer ao cartório a cada assinatura.</p>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-val">1</div><div class="stat-lbl">Dia útil para iniciar após aviso</div></div>
+      <div class="stat"><div class="stat-val">10</div><div class="stat-lbl">Dias úteis para concluir</div></div>
+      <div class="stat"><div class="stat-val">3</div><div class="stat-lbl">Anos de validade do certificado</div></div>
+      <div class="stat"><div class="stat-val">R$0</div><div class="stat-lbl">Custo do certificado</div></div>
+    </div>
+  </div>
+
+  <!-- GATILHO -->
+  <div class="gatilho-bar" id="gatilho">
+    <div class="gatilho-col">
+      <div class="gatilho-label">Gatilho — quando este POP é acionado</div>
+      <div class="gatilho-text">O cartório solicita a assinatura de um documento público.<br>A equipe operacional informa a Secretaria.</div>
+    </div>
+    <div class="gatilho-sep"></div>
+    <div class="gatilho-detalhe">
+      <strong>Prazo de início:</strong> a Secretaria deve iniciar o POP em até 1 dia útil após receber o aviso da equipe operacional.<br>
+      <strong>Prazo de conclusão:</strong> 10 dias úteis a partir do início. Se o cartório exigir prazo menor, a equipe jurídica informará o prazo específico no aviso de acionamento.
+    </div>
+  </div>
+
+  <div class="prereq-bar">
+    <div class="prereq-label">Pré-requisitos</div>
+    <div class="prereq-item">Aviso da equipe operacional recebido (grupo WhatsApp)</div>
+    <div class="prereq-item">Nome e contato da pessoa identificados no aviso</div>
+    <div class="prereq-item warn">Iniciar em até 1 dia útil após o aviso</div>
+    <div class="prereq-item warn">Concluir em 10 dias úteis (ou prazo indicado pela equipe jurídica)</div>
+  </div>
+
+  <div class="content">
+
+    <!-- O QUE É O CERTIFICADO -->
+    <div class="wrap" id="conceito">
+      <div class="sec-head">
+        <div class="sec-icon">📖</div>
+        <div>
+          <div class="sec-title">O que é o Certificado Notarizado Digital — e por que usamos</div>
+          <div class="sec-sub">Leia antes de iniciar qualquer contato. Você precisa entender o produto para orientar com segurança.</div>
+        </div>
+      </div>
+
+      <div class="conceito-grid">
+        <div class="conceito-card">
+          <div class="conceito-titulo">O que é</div>
+          <div class="conceito-texto">
+            O Certificado Notarizado Digital é uma identidade digital criada e validada por um cartório. Ele funciona como uma <strong>assinatura eletrônica com validade jurídica equivalente à assinatura física reconhecida em cartório.</strong><br><br>
+            É emitido pela plataforma <strong>e-Notariado</strong> (sistema do Conselho Federal do Notariado) e fica armazenado no celular da pessoa, dentro do aplicativo e-Notariado. Uma vez criado, permite assinar documentos públicos por videoconferência, sem precisar comparecer ao cartório a cada assinatura.
+          </div>
+        </div>
+        <div class="conceito-card">
+          <div class="conceito-titulo">Por que o escritório usa</div>
+          <div class="conceito-texto">
+            Muitos procedimentos imobiliários exigem assinatura de escrituras, termos e procurações em cartório. Quando o cliente ou um terceiro (herdeiro, vizinho, testemunha, cônjuge) não pode comparecer presencialmente — por distância, agenda ou dificuldade de deslocamento — o certificado resolve essa limitação.<br><br>
+            <strong>É uma ferramenta de comodidade e agilidade para o processo.</strong> Não substitui a obrigação legal de assinar, apenas permite que a assinatura seja feita remotamente com a mesma validade jurídica.
+          </div>
+        </div>
+        <div class="conceito-card">
+          <div class="conceito-titulo">Como funciona na prática</div>
+          <div class="conceito-texto">
+            A pessoa cria o certificado uma única vez: preenche um cadastro online, vai a um cartório credenciado para identificação presencial (ou faz isso por videoconferência), e o certificado é ativado no celular dela. <strong>A validade é de 3 anos.</strong><br><br>
+            Depois disso, sempre que precisar assinar um documento via e-Notariado, basta estar com o celular em mãos — o cartório conduz a assinatura remotamente pela plataforma.
+          </div>
+        </div>
+        <div class="conceito-card">
+          <div class="conceito-titulo">O que você precisa saber ao orientar</div>
+          <div class="conceito-texto">
+            O processo tem <strong>duas fases</strong>: (1) criação do certificado — feita pela pessoa no site e validada no cartório, e (2) uso do certificado — feito quando chegar o momento de assinar o documento, conduzido pela equipe jurídica.<br><br>
+            <strong>Este POP cobre apenas a fase 1.</strong> Seu papel é orientar e acompanhar a pessoa até que o certificado esteja ativo e confirmado. O certificado em si é gratuito. O único custo possível é a abertura de firma (R$ 7,25), paga diretamente pela pessoa ao cartório, caso ela ainda não tenha firma registrada no cartório escolhido.
+          </div>
+        </div>
+      </div>
+
+      <div class="alert navy">
+        <div class="ai">👥</div>
+        <div><strong>Quem pode ser orientado por este POP:</strong> o procedimento é idêntico independentemente do vínculo com o processo. Apenas a abordagem inicial da mensagem muda.</div>
+      </div>
+      <div class="tp-grid">
+        <div class="tp-item">Cliente contratante</div>
+        <div class="tp-item">Testemunha</div>
+        <div class="tp-item">Vizinho</div>
+        <div class="tp-item">Herdeiro</div>
+        <div class="tp-item">Cônjuge</div>
+      </div>
+    </div>
+
+    <!-- ETAPA 1: ACIONAMENTO -->
+    <div class="wrap" id="ativacao" style="margin-top:36px">
+      <div class="sec-head">
+        <div class="sec-icon">📨</div>
+        <div>
+          <div class="sec-title">Etapa 1 — Recebimento do Aviso e Acionamento</div>
+          <div class="sec-sub">A equipe operacional avisa a Secretaria via grupo no WhatsApp usando o template abaixo</div>
+        </div>
+      </div>
+
+      <div class="alert gold" style="margin-bottom:16px">
+        <div class="ai">ℹ️</div>
+        <div>O aviso da equipe operacional é o documento de referência da Secretaria para todo este POP. Guarde-o. Nele estão o nome e contato da pessoa, o prazo e eventuais observações específicas do caso.</div>
+      </div>
+
+      <!-- Template equipe jurídica -->
+      <div class="sub-t">Template — Aviso da Equipe Operacional para a Secretaria (Grupo WhatsApp)</div>
+      <div class="jurid-card">
+        <div class="jurid-head">
+          <div class="jurid-titulo">Aviso de Acionamento — POP Certificado e-Notariado</div>
+          <button class="msg-copy" onclick="copyJurid(this)">Copiar</button>
+        </div>
+        <div class="jurid-body">POP CERTIFICADO E-NOTARIADO — ACIONAMENTO
+
+Caso: <span class="jurid-field">[nome do caso / número de referência]</span>
+Tipo de documento a ser assinado: <span class="jurid-field">[ex: escritura de compra e venda / termo de usucapião]</span>
+
+Pessoa a ser orientada: <span class="jurid-field">[nome completo]</span>
+Vínculo com o processo: <span class="jurid-field">[cliente / testemunha / herdeiro / cônjuge / vizinho]</span>
+Contato (WhatsApp): <span class="jurid-field">[número]</span>
+
+Prazo para conclusão: <span class="jurid-field">[ ] Padrão — 10 dias úteis a partir de hoje  |  [ ] Diferente — <span class="jurid-field">[indicar prazo]</span></span>
+
+Observações: <span class="jurid-field">[preencher se houver — ex: pessoa sem smartphone, dificuldade de deslocamento, cartório já indicado, etc. Deixar em branco se não houver.]</span></div>
+        <div class="jurid-nota">Este template é preenchido pela equipe operacional e enviado no grupo WhatsApp da Secretaria. A Secretaria deve iniciar o POP em até 1 dia útil após o recebimento.</div>
+      </div>
+
+      <div class="etapas-grid">
+        <div class="et-card open" id="e1">
+          <div class="et-head" onclick="toggleEt(this)">
+            <div class="et-num-wrap"><div class="et-num c1">1</div><div class="et-ferr">WhatsApp</div></div>
+            <div class="et-info">
+              <div class="et-title">Ler o aviso e confirmar recebimento</div>
+              <div class="et-sub">Antes de qualquer ação, checar se o aviso está completo</div>
+              <span class="resp-badge secretaria">Secretaria — execução</span>
+            </div>
+            <div class="et-chev">⌄</div>
+          </div>
+          <div class="et-body">
+            <div class="chk-card">
+              <div class="chk-title">Verificar no aviso recebido</div>
+              <div class="chk-items">
+                <div class="chk-item"><input type="checkbox" id="c1a"><label for="c1a">Nome completo da pessoa identificado</label></div>
+                <div class="chk-item"><input type="checkbox" id="c1b"><label for="c1b">Número de WhatsApp informado</label></div>
+                <div class="chk-item"><input type="checkbox" id="c1c"><label for="c1c">Vínculo com o processo identificado (cliente, testemunha, herdeiro, cônjuge, vizinho)</label></div>
+                <div class="chk-item"><input type="checkbox" id="c1d"><label for="c1d">Prazo identificado — padrão (10 dias úteis) ou diferente</label></div>
+                <div class="chk-item"><input type="checkbox" id="c1e"><label for="c1e">Observações lidas e consideradas</label></div>
+              </div>
+            </div>
+            <div class="alert red" style="margin-top:10px">
+              <div class="ai">⚠️</div>
+              <div>Se o aviso estiver incompleto (sem contato ou sem prazo definido), solicitar complementação à equipe operacional no mesmo grupo antes de avançar. Não iniciar o contato com a pessoa sem essas informações.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ETAPA 2: VERIFICAÇÃO -->
+    <div class="wrap" id="verificacao" style="margin-top:36px">
+      <div class="sec-head">
+        <div class="sec-icon">🔍</div>
+        <div>
+          <div class="sec-title">Etapa 2 — Verificação de Certificado Existente</div>
+          <div class="sec-sub">Antes de orientar a criação, verificar se a pessoa já tem certificado ativo</div>
+        </div>
+      </div>
+
+      <div class="etapas-grid">
+        <div class="et-card" id="e2">
+          <div class="et-head" onclick="toggleEt(this)">
+            <div class="et-num-wrap"><div class="et-num c2">2</div><div class="et-ferr">WhatsApp</div></div>
+            <div class="et-info">
+              <div class="et-title">Contato inicial e verificação</div>
+              <div class="et-sub">Primeiro contato com a pessoa — identificar se já possui certificado</div>
+              <span class="resp-badge secretaria">Secretaria — execução</span>
+            </div>
+            <div class="et-chev">⌄</div>
+          </div>
+          <div class="et-body">
+            <div class="g2">
+              <div class="chk-card">
+                <div class="chk-title">O que perguntar</div>
+                <div class="chk-items">
+                  <div class="chk-item"><input type="checkbox" id="c2a"><label for="c2a">Já tem o aplicativo e-Notariado instalado no celular?</label></div>
+                  <div class="chk-item"><input type="checkbox" id="c2b"><label for="c2b">Se sim: certificado ainda aparece como ativo no app?</label></div>
+                  <div class="chk-item"><input type="checkbox" id="c2c"><label for="c2c">Se certificado ativo e emissão há menos de 3 anos: processo encerrado aqui — informar equipe operacional</label></div>
+                  <div class="chk-item"><input type="checkbox" id="c2d"><label for="c2d">Se trocou de celular ou reinstalou o app: certificado perdido — seguir o fluxo completo a partir da Etapa 3</label></div>
+                </div>
+              </div>
+              <div class="chk-card">
+                <div class="chk-title">Atenção — reemissão</div>
+                <div class="chk-items">
+                  <div class="chk-item"><input type="checkbox" id="c2e"><label for="c2e">Reemissão por troca de celular: deve ser feita obrigatoriamente no mesmo cartório que emitiu o original</label></div>
+                  <div class="chk-item"><input type="checkbox" id="c2f"><label for="c2f">Perguntar à pessoa em qual cartório o primeiro certificado foi emitido antes de indicar cartório</label></div>
+                  <div class="chk-item"><input type="checkbox" id="c2g"><label for="c2g">Certificado com mais de 3 anos: vencido — seguir fluxo completo normalmente</label></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sub-t">Template — Primeiro contato (verificação)</div>
+            <div class="msg-wrap">
+              <div class="msg-header">
+                <div class="msg-tipo">Mensagem — Verificação inicial</div>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div class="msg-dest">Para: qualquer tipo de pessoa</div>
+                  <button class="msg-copy" onclick="copyMsg(this)">Copiar</button>
+                </div>
+              </div>
+              <div class="msg-body">Bom dia, [Nome].
+
+Meu nome é [nome da Secretaria], do escritório Isabela Magalhães Advocacia.
+
+Estou entrando em contato a respeito do processo [nome do caso / referência]. O cartório solicitou sua assinatura em um documento e vamos utilizar uma ferramenta chamada Certificado Notarizado Digital, que permite que você assine sem precisar comparecer ao cartório pessoalmente.
+
+Antes de te orientar nos próximos passos, preciso verificar uma coisa: você já tem o aplicativo e-Notariado instalado no celular?</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ETAPA 3: CARTÓRIO -->
+    <div class="wrap" id="cartorio" style="margin-top:36px">
+      <div class="sec-head">
+        <div class="sec-icon">🏛️</div>
+        <div>
+          <div class="sec-title">Etapa 3 — Identificar Cartório Credenciado</div>
+          <div class="sec-sub">A Secretaria pesquisa e indica o cartório antes de orientar a solicitação online</div>
+        </div>
+      </div>
+
+      <div class="etapas-grid">
+        <div class="et-card" id="e3">
+          <div class="et-head" onclick="toggleEt(this)">
+            <div class="et-num-wrap"><div class="et-num c3">3</div><div class="et-ferr">e-Notariado</div></div>
+            <div class="et-info">
+              <div class="et-title">Pesquisar cartório credenciado para Certificação Digital</div>
+              <div class="et-sub">Executado pela Secretaria antes de enviar instruções à pessoa</div>
+              <span class="resp-badge secretaria">Secretaria — execução</span>
+            </div>
+            <div class="et-chev">⌄</div>
+          </div>
+          <div class="et-body">
+            <div class="g2">
+              <div class="chk-card">
+                <div class="chk-title">Passo a passo no site</div>
+                <div class="chk-items">
+                  <div class="chk-item"><input type="checkbox" id="c3a"><label for="c3a">Acessar www.e-notariado.org.br</label></div>
+                  <div class="chk-item"><input type="checkbox" id="c3b"><label for="c3b">Clicar em "Cartórios Credenciados"</label></div>
+                  <div class="chk-item"><input type="checkbox" id="c3c"><label for="c3c">Selecionar Estado, Cidade e Bairro (opcional)</label></div>
+                  <div class="chk-item"><input type="checkbox" id="c3d"><label for="c3d">Em "Serviços", marcar especificamente "Certificação Digital" — filtro obrigatório</label></div>
+                  <div class="chk-item"><input type="checkbox" id="c3e"><label for="c3e">Clicar em "Consultar"</label></div>
+                  <div class="chk-item"><input type="checkbox" id="c3f"><label for="c3f">Verificar se o cartório onde a pessoa tem firma aberta está na lista</label></div>
+                  <div class="chk-item"><input type="checkbox" id="c3g"><label for="c3g">Se não estiver: identificar o cartório credenciado mais próximo do endereço da pessoa</label></div>
+                  <div class="chk-item"><input type="checkbox" id="c3h"><label for="c3h">Registrar nome, endereço e telefone do cartório escolhido</label></div>
+                </div>
+              </div>
+              <div class="chk-card">
+                <div class="chk-title">Pontos de atenção</div>
+                <div class="chk-items">
+                  <div class="chk-item">O filtro "Certificação Digital" é obrigatório — nem todo cartório credenciado no e-Notariado emite certificados</div>
+                  <div class="chk-item">Se a pessoa não tem firma no cartório escolhido: ela abrirá firma no ato ao comparecer — custo de R$ 7,25 pago diretamente ao cartório</div>
+                  <div class="chk-item">Em caso de reemissão: usar obrigatoriamente o cartório emissor original identificado na etapa anterior</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sub-t">Template — Envio das instruções com cartório indicado</div>
+
+            <div class="msg-wrap">
+              <div class="msg-header">
+                <div class="msg-tipo">Versão A — Cliente contratante</div>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div class="msg-dest">Para: cliente</div>
+                  <button class="msg-copy" onclick="copyMsg(this)">Copiar</button>
+                </div>
+              </div>
+              <div class="msg-body">Vou te explicar o que é e como funciona o processo.
+
+O Certificado Notarizado Digital é uma identidade digital criada e validada por um cartório. Ele permite que você assine documentos públicos por videoconferência, sem precisar se deslocar ao cartório a cada assinatura. A validade é de 3 anos e o certificado é gratuito.
+
+Para criar o certificado, você vai precisar:
+1. Baixar o aplicativo e-Notariado no celular
+2. Preencher um cadastro online
+3. Comparecer uma vez ao cartório (ou fazer isso por videoconferência, dependendo da disponibilidade do cartório) para validar sua identidade
+
+O cartório mais próximo de você que realiza esse serviço é:
+[Nome do cartório]
+[Endereço]
+[Telefone]
+
+Vou te enviar o passo a passo detalhado agora.</div>
+            </div>
+
+            <div class="msg-wrap">
+              <div class="msg-header">
+                <div class="msg-tipo">Versão B — Terceiro (testemunha / vizinho / herdeiro / cônjuge)</div>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div class="msg-dest">Para: terceiro</div>
+                  <button class="msg-copy" onclick="copyMsg(this)">Copiar</button>
+                </div>
+              </div>
+              <div class="msg-body">Vou te explicar o que é esse procedimento e o que você vai precisar fazer.
+
+Você foi indicado(a) como [testemunha / herdeiro(a) / cônjuge / vizinho(a)] em um processo de [tipo do ato]. Para formalizar sua participação, precisamos da sua assinatura em um documento.
+
+Para a sua comodidade, vamos utilizar o Certificado Notarizado Digital — uma ferramenta gratuita que permite que você assine por videoconferência, sem precisar comparecer ao cartório na data da assinatura.
+
+O processo para criar o certificado é simples: você preenche um cadastro online e vai uma vez ao cartório para validar sua identidade. Depois disso, a assinatura do documento será feita remotamente.
+
+O cartório mais próximo de você que realiza esse serviço é:
+[Nome do cartório]
+[Endereço]
+[Telefone]
+
+Vou te enviar o passo a passo agora.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ETAPA 4: SOLICITAÇÃO -->
+    <div class="wrap" id="solicitacao" style="margin-top:36px">
+      <div class="sec-head">
+        <div class="sec-icon">📱</div>
+        <div>
+          <div class="sec-title">Etapa 4 — Orientar a Solicitação Online</div>
+          <div class="sec-sub">A pessoa executa; a Secretaria envia as instruções e confirma o envio</div>
+        </div>
+      </div>
+
+      <div class="etapas-grid">
+        <div class="et-card" id="e4">
+          <div class="et-head" onclick="toggleEt(this)">
+            <div class="et-num-wrap"><div class="et-num c4">4</div><div class="et-ferr">e-Notariado</div></div>
+            <div class="et-info">
+              <div class="et-title">Enviar passo a passo para preenchimento no site</div>
+              <div class="et-sub">A pessoa realiza por conta própria; Secretaria disponível para dúvidas</div>
+              <span class="resp-badge ambos">Secretaria orienta — Pessoa executa</span>
+            </div>
+            <div class="et-chev">⌄</div>
+          </div>
+          <div class="et-body">
+            <div class="chk-card" style="margin-bottom:12px">
+              <div class="chk-title">Ações da Secretaria nesta etapa</div>
+              <div class="chk-items">
+                <div class="chk-item"><input type="checkbox" id="c4a"><label for="c4a">Enviar o template de instruções abaixo por WhatsApp</label></div>
+                <div class="chk-item"><input type="checkbox" id="c4b"><label for="c4b">Aguardar confirmação da pessoa de que a solicitação foi enviada</label></div>
+                <div class="chk-item"><input type="checkbox" id="c4c"><label for="c4c">Orientar a pessoa a monitorar o e-mail cadastrado e as notificações do app</label></div>
+                <div class="chk-item"><input type="checkbox" id="c4d"><label for="c4d">Registrar a data em que a solicitação foi confirmada</label></div>
+              </div>
+            </div>
+            <div class="alert navy">
+              <div class="ai">📌</div>
+              <div>O aplicativo deve ser instalado no celular que a pessoa usará no momento da assinatura do documento. Se ela assinar com outro aparelho no futuro, o certificado não funcionará.</div>
+            </div>
+
+            <div class="sub-t">Template — Passo a passo para a solicitação online</div>
+            <div class="msg-wrap">
+              <div class="msg-header">
+                <div class="msg-tipo">Passo a passo — Solicitação online</div>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div class="msg-dest">Para: qualquer tipo de pessoa</div>
+                  <button class="msg-copy" onclick="copyMsg(this)">Copiar</button>
+                </div>
+              </div>
+              <div class="msg-body">Segue o passo a passo para criar o seu certificado:
+
+1. Baixe o aplicativo e-Notariado no celular que voce vai usar para assinar o documento
+   - iPhone: App Store — busque "e-Notariado"
+   - Android: Google Play — busque "e-Notariado"
+
+   Use o celular que voce tera em maos no dia da assinatura. O certificado fica vinculado ao aparelho.
+
+2. Acesse www.e-notariado.org.br e clique em "Entrar" e depois em "Cadastre-se" para criar sua conta
+
+3. Apos criar a conta, va em "Certificado Digital Notarizado" e clique em "Solicite"
+
+4. Preencha seus dados: nome completo, data de nascimento e endereco
+
+5. Selecione o cartorio que te indiquei: [Nome do cartorio]
+
+6. Anexe uma foto do seu documento de identidade (RG, CNH ou Passaporte)
+
+7. Tire uma selfie pelo proprio sistema
+
+8. Clique em "Continuar" para enviar a solicitacao
+
+Apos enviar, o cartorio vai entrar em contato pelo e-mail cadastrado para agendar a sua sessao de identificacao. Fique de olho tambem nas notificacoes do aplicativo.
+
+Me avise quando tiver enviado a solicitacao.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ETAPA 5: AGENDAMENTO -->
+    <div class="wrap" id="agendamento" style="margin-top:36px">
+      <div class="sec-head">
+        <div class="sec-icon">📅</div>
+        <div>
+          <div class="sec-title">Etapa 5 — Acompanhamento do Agendamento</div>
+          <div class="sec-sub">A Secretaria acompanha ativamente — não aguarda passivamente o retorno do cartório</div>
+        </div>
+      </div>
+
+      <div class="etapas-grid">
+        <div class="et-card" id="e5">
+          <div class="et-head" onclick="toggleEt(this)">
+            <div class="et-num-wrap"><div class="et-num c5">5</div><div class="et-ferr">Cartório</div></div>
+            <div class="et-info">
+              <div class="et-title">Confirmar agendamento da sessão de identificação</div>
+              <div class="et-sub">Ligar para o cartório se não houver retorno em 2 dias úteis</div>
+              <span class="resp-badge ambos">Secretaria acompanha — Cartório agenda</span>
+            </div>
+            <div class="et-chev">⌄</div>
+          </div>
+          <div class="et-body">
+            <div class="g2">
+              <div class="chk-card">
+                <div class="chk-title">Ações da Secretaria</div>
+                <div class="chk-items">
+                  <div class="chk-item"><input type="checkbox" id="c5a"><label for="c5a">Aguardar até 2 dias úteis após confirmação do envio da solicitação</label></div>
+                  <div class="chk-item"><input type="checkbox" id="c5b"><label for="c5b">Se não houver retorno: ligar para o cartório e confirmar o recebimento da solicitação</label></div>
+                  <div class="chk-item"><input type="checkbox" id="c5c"><label for="c5c">Perguntar ao cartório: qual a data disponível e se a modalidade será presencial ou videoconferência</label></div>
+                  <div class="chk-item"><input type="checkbox" id="c5d"><label for="c5d">Verificar se a data está dentro do prazo de 10 dias úteis (ou prazo indicado no aviso)</label></div>
+                  <div class="chk-item"><input type="checkbox" id="c5e"><label for="c5e">Informar a data, horário e modalidade à pessoa por WhatsApp (ver template abaixo)</label></div>
+                </div>
+              </div>
+              <div class="chk-card">
+                <div class="chk-title">Se o prazo estiver em risco</div>
+                <div class="chk-items">
+                  <div class="chk-item"><input type="checkbox" id="c5f"><label for="c5f">Se o cartório não tiver data disponível dentro do prazo: informar imediatamente a equipe operacional</label></div>
+                  <div class="chk-item"><input type="checkbox" id="c5g"><label for="c5g">Não tomar decisão sobre prazo ou cartório alternativo sem orientação da equipe jurídica</label></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sub-t">Template — Confirmação do agendamento para a pessoa</div>
+            <div class="msg-wrap">
+              <div class="msg-header">
+                <div class="msg-tipo">Mensagem — Confirmação de data e horário</div>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div class="msg-dest">Para: qualquer tipo de pessoa</div>
+                  <button class="msg-copy" onclick="copyMsg(this)">Copiar</button>
+                </div>
+              </div>
+              <div class="msg-body">Bom dia, [Nome].
+
+Confirmei com o cartório o agendamento da sua sessão para criação do certificado.
+
+Data: [data]
+Horario: [horario]
+Local / Modalidade: [nome e endereco do cartorio — se presencial | "por videoconferencia pelo aplicativo e-Notariado" — se remoto]
+
+[Se presencial, incluir:]
+Para a sessao, leve:
+- Documento de identidade original (o mesmo que voce enviou online — RG, CNH ou Passaporte)
+- Seu celular com o aplicativo e-Notariado instalado e conta acessada
+[Se ainda nao tiver firma no cartorio:] Ha um custo unico de R$ 7,25 para abertura de firma, pago diretamente ao cartorio.
+
+[Se por videoconferencia, incluir:]
+No horario agendado, acesse a sessao pelo proprio aplicativo e-Notariado. Tenha o documento de identidade em maos para apresentar a camera.
+
+E rapido. Qualquer duvida pode me chamar.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ETAPA 6: SESSÃO -->
+    <div class="wrap" id="sessao" style="margin-top:36px">
+      <div class="sec-head">
+        <div class="sec-icon">✅</div>
+        <div>
+          <div class="sec-title">Etapa 6 — Sessão de Identificação e Emissão</div>
+          <div class="sec-sub">A pessoa comparece ao cartório ou participa da videoconferência — a Secretaria acompanha à distância</div>
+        </div>
+      </div>
+
+      <div class="etapas-grid">
+        <div class="et-card" id="e6">
+          <div class="et-head" onclick="toggleEt(this)">
+            <div class="et-num-wrap"><div class="et-num c6">6</div><div class="et-ferr">Cartório</div></div>
+            <div class="et-info">
+              <div class="et-title">O que acontece na sessão — e como acompanhar</div>
+              <div class="et-sub">A pessoa executa; a Secretaria solicita confirmação imediatamente após</div>
+              <span class="resp-badge cliente">Pessoa — executa</span>
+            </div>
+            <div class="et-chev">⌄</div>
+          </div>
+          <div class="et-body">
+            <div class="g2">
+              <div class="chk-card">
+                <div class="chk-title">O que acontece — presencial</div>
+                <div class="chk-items">
+                  <div class="chk-item">Tabelião verifica o documento de identidade original</div>
+                  <div class="chk-item">Coleta de digitais biométricas</div>
+                  <div class="chk-item">Se sem firma: assinatura do cartão de firma no ato (R$ 7,25)</div>
+                  <div class="chk-item">Certificado emitido e ativado no celular da pessoa via app e-Notariado</div>
+                </div>
+              </div>
+              <div class="chk-card">
+                <div class="chk-title">O que acontece — videoconferência</div>
+                <div class="chk-items">
+                  <div class="chk-item">Tabelião verifica identidade remotamente via câmera</div>
+                  <div class="chk-item">Sem coleta de digitais biométricas nesta modalidade</div>
+                  <div class="chk-item">Certificado emitido e ativado no celular via app após aprovação</div>
+                </div>
+              </div>
+            </div>
+            <div class="alert gold" style="margin-top:10px">
+              <div class="ai">⚠️</div>
+              <div>O certificado fica residente no celular — não pode ser exportado ou transferido. Se a pessoa trocar de aparelho após a emissão, o certificado será perdido e precisará ser reemitido no mesmo cartório emissor.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ETAPA 7: CONFIRMAÇÃO -->
+    <div class="wrap" id="confirmacao" style="margin-top:36px">
+      <div class="sec-head">
+        <div class="sec-icon">📋</div>
+        <div>
+          <div class="sec-title">Etapa 7 — Confirmação da Emissão e Registro</div>
+          <div class="sec-sub">Fechar o ciclo — certificado confirmado libera a equipe jurídica para o próximo passo</div>
+        </div>
+      </div>
+
+      <div class="etapas-grid">
+        <div class="et-card" id="e7">
+          <div class="et-head" onclick="toggleEt(this)">
+            <div class="et-num-wrap"><div class="et-num c1">7</div><div class="et-ferr">Registro</div></div>
+            <div class="et-info">
+              <div class="et-title">Confirmar emissão, registrar e informar a equipe operacional</div>
+              <div class="et-sub">Nenhuma etapa deste POP está concluída sem o registro do cartório emissor</div>
+              <span class="resp-badge secretaria">Secretaria — execução</span>
+            </div>
+            <div class="et-chev">⌄</div>
+          </div>
+          <div class="et-body">
+            <div class="chk-card" style="margin-bottom:12px">
+              <div class="chk-title">Ações da Secretaria após a sessão</div>
+              <div class="chk-items">
+                <div class="chk-item"><input type="checkbox" id="c7a"><label for="c7a">Enviar mensagem de confirmação à pessoa (template abaixo)</label></div>
+                <div class="chk-item"><input type="checkbox" id="c7b"><label for="c7b">Após confirmação da pessoa: registrar no caso — data de emissão, cartório emissor, modalidade</label></div>
+                <div class="chk-item"><input type="checkbox" id="c7c"><label for="c7c">Informar a equipe operacional no grupo WhatsApp que o certificado está ativo</label></div>
+                <div class="chk-item"><input type="checkbox" id="c7d"><label for="c7d">Aguardar instrução da equipe jurídica para agendamento da assinatura do documento</label></div>
+              </div>
+            </div>
+            <div class="alert red">
+              <div class="ai">⚠️</div>
+              <div>O registro do cartório emissor é obrigatório. Em caso de troca de celular ou necessidade de reemissão futura, o cartório emissor original é insubstituível. Sem esse registro, o processo pode travar.</div>
+            </div>
+
+            <div class="sub-t">Templates — Confirmação de emissão</div>
+            <div class="msg-wrap">
+              <div class="msg-header">
+                <div class="msg-tipo">Mensagem — Solicitação de confirmação à pessoa</div>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div class="msg-dest">Para: qualquer tipo de pessoa</div>
+                  <button class="msg-copy" onclick="copyMsg(this)">Copiar</button>
+                </div>
+              </div>
+              <div class="msg-body">Bom dia, [Nome].
+
+Tudo correu bem na sessão?
+
+Por favor, abra o aplicativo e-Notariado e me confirme: o certificado aparece como ativo?
+
+Assim que confirmar, aviso a equipe e daremos o proximo passo para a assinatura do documento.</div>
+            </div>
+
+            <div class="msg-wrap">
+              <div class="msg-header">
+                <div class="msg-tipo">Mensagem — Aviso à equipe operacional (grupo WhatsApp)</div>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div class="msg-dest">Para: equipe operacional</div>
+                  <button class="msg-copy" onclick="copyMsg(this)">Copiar</button>
+                </div>
+              </div>
+              <div class="msg-body">CERTIFICADO E-NOTARIADO — CONCLUIDO
+
+Caso: [nome do caso]
+Pessoa: [nome]
+Certificado ativo: sim
+Data de emissao: [data]
+Cartorio emissor: [nome do cartorio]
+Modalidade: [presencial / videoconferencia]
+
+Aguardando instrucao para o proximo passo.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXCEÇÕES -->
+    <div class="wrap" id="excecoes" style="margin-top:40px">
+      <div class="sec-head">
+        <div class="sec-icon">⚠️</div>
+        <div>
+          <div class="sec-title">Exceções e Escalonamento</div>
+          <div class="sec-sub">Situações fora do fluxo padrão — ação específica para cada caso</div>
+        </div>
+      </div>
+      <div class="exc-list">
+        <div class="exc-item">
+          <div class="exc-trigger">Aviso da equipe operacional está incompleto (sem contato ou sem prazo)</div>
+          <div class="exc-acao">Solicitar complementação no mesmo grupo WhatsApp antes de qualquer contato com a pessoa. Não iniciar o fluxo com informações incompletas.</div>
+        </div>
+        <div class="exc-item">
+          <div class="exc-trigger">Prazo para assinatura é inferior a 10 dias úteis</div>
+          <div class="exc-acao">Iniciar o POP normalmente no prazo indicado pela equipe jurídica no aviso. O prazo padrão de 10 dias úteis só se aplica quando nenhum prazo específico for informado.</div>
+        </div>
+        <div class="exc-item">
+          <div class="exc-trigger">Nenhum cartório credenciado na cidade da pessoa</div>
+          <div class="exc-acao">Pesquisar cartório credenciado na cidade mais próxima. Informar à pessoa o cartório e a distância. Se a distância for inviável, escalar para a equipe operacional informando a situação.</div>
+        </div>
+        <div class="exc-item">
+          <div class="exc-trigger">Pessoa trocou de celular e precisa reemitir</div>
+          <div class="exc-acao">Perguntar à pessoa em qual cartório o certificado original foi emitido. A reemissão deve ser feita obrigatoriamente no mesmo cartório. Verificar se esse cartório ainda está credenciado antes de avançar.</div>
+        </div>
+        <div class="exc-item">
+          <div class="exc-trigger">Cartório não retorna após 2 dias úteis</div>
+          <div class="exc-acao">Ligar diretamente para o cartório. Se o cartório informar que não recebeu a solicitação, orientar a pessoa a refazer o cadastro online. Registrar a ocorrência.</div>
+        </div>
+        <div class="exc-item">
+          <div class="exc-trigger">Cartório não tem data disponível dentro do prazo</div>
+          <div class="exc-acao">Informar imediatamente a equipe operacional com o prazo disponível pelo cartório. Não tomar decisão sobre cartório alternativo sem autorização da equipe jurídica.</div>
+        </div>
+        <div class="exc-item">
+          <div class="exc-trigger">Terceiro recusa-se a criar o certificado</div>
+          <div class="exc-acao">Não insistir. Informar Isabela imediatamente com o relato da situação. A decisão sobre encaminhamento é de Isabela.</div>
+        </div>
+        <div class="exc-item">
+          <div class="exc-trigger">Pessoa tem dificuldade técnica persistente (instalação do app ou preenchimento do site)</div>
+          <div class="exc-acao">Tentar resolver por WhatsApp com instruções adicionais. Se não resolver, informar a equipe operacional e aguardar orientação sobre como proceder (possível chamada de videoconferência de auxílio).</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ENCERRAMENTO -->
+    <div class="wrap" id="encerramento" style="margin-top:40px">
+      <div class="sec-head">
+        <div class="sec-icon">🏁</div>
+        <div>
+          <div class="sec-title">Encerramento — Critérios de Conclusão</div>
+          <div class="sec-sub">Este POP está concluído somente quando todas as condições abaixo forem atendidas</div>
+        </div>
+      </div>
+      <div class="enc-grid">
+        <div class="enc-item"><div class="enc-check">✓</div><div class="enc-text">Certificado ativo confirmado pela pessoa via WhatsApp</div></div>
+        <div class="enc-item"><div class="enc-check">✓</div><div class="enc-text">Cartório emissor registrado no caso</div></div>
+        <div class="enc-item"><div class="enc-check">✓</div><div class="enc-text">Data de emissão e modalidade registradas</div></div>
+        <div class="enc-item"><div class="enc-check">✓</div><div class="enc-text">Equipe operacional informada via grupo WhatsApp</div></div>
+        <div class="enc-item"><div class="enc-check">✓</div><div class="enc-text">Concluído dentro do prazo informado no aviso de acionamento</div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="ver-bar">
+    <span>IMADV — Isabela Magalhães Advocacia</span>
+    <span>POP_CERTIFICADO_ENOTARIADO_IMADV_v29042026</span>
+    <span>Versão v29042026</span>
+  </div>
+
+</div>
+
+<script>
+function toggleEt(headEl){
+  const card = headEl.closest('.et-card');
+  card.classList.toggle('open');
+}
+function goTo(id){
+  const el = document.getElementById(id);
+  if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+}
+function copyMsg(btn){
+  const body = btn.closest('.msg-wrap').querySelector('.msg-body');
+  navigator.clipboard.writeText(body.innerText).then(()=>{
+    btn.textContent = 'Copiado';
+    btn.classList.add('copied');
+    setTimeout(()=>{ btn.textContent = 'Copiar'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+function copyJurid(btn){
+  const body = btn.closest('.jurid-card').querySelector('.jurid-body');
+  const text = body.innerText.replace(/\u00A0/g,' ');
+  navigator.clipboard.writeText(text).then(()=>{
+    btn.textContent = 'Copiado';
+    btn.classList.add('copied');
+    setTimeout(()=>{ btn.textContent = 'Copiar'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+// Checkboxes com persistência
+document.querySelectorAll('input[type=checkbox]').forEach(cb=>{
+  const key = 'pop_enotariado_' + cb.id;
+  if(localStorage.getItem(key) === 'true'){
+    cb.checked = true;
+    const lbl = cb.nextElementSibling;
+    if(lbl) lbl.classList.add('done');
+  }
+  cb.addEventListener('change', function(){
+    localStorage.setItem(key, this.checked);
+    const lbl = this.nextElementSibling;
+    if(lbl){ this.checked ? lbl.classList.add('done') : lbl.classList.remove('done'); }
+  });
+});
+</script>
+</body>
+</html>
